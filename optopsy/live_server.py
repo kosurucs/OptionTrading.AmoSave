@@ -395,53 +395,6 @@ def _quote_fresh(timestamp: datetime | None, *, max_age_seconds: int) -> bool:
     return 0 <= age <= max_age_seconds
 
 
-def _resolve_limit_price(
-    quote: Any,
-    *,
-    price_source: str,
-    custom_limit_price: float | None,
-) -> float | None:
-    source = str(price_source or "LIMIT").strip().upper()
-    if source == "CUSTOM":
-        source = "LIMIT"
-    if source == "BID":
-        return quote.bid
-    if source == "ASK":
-        return quote.ask
-    if source == "LTP":
-        return quote.last_price
-    if source == "MID":
-        if quote.bid is not None and quote.ask is not None:
-            return (float(quote.bid) + float(quote.ask)) / 2.0
-        return quote.last_price
-    raw = getattr(quote, "raw", {}) if isinstance(quote, object) else {}
-    if not isinstance(raw, dict):
-        raw = {}
-    ohlc = raw.get("ohlc") or {}
-    if not isinstance(ohlc, dict):
-        ohlc = {}
-    if source == "OPEN":
-        return ohlc.get("open")
-    if source == "HIGH":
-        return ohlc.get("high")
-    if source == "LOW":
-        return ohlc.get("low")
-    if source in {"CLOSE", "PREV_CLOSE"}:
-        close = ohlc.get("close")
-        if close is not None:
-            return close
-        return raw.get("close")
-    if source in {"ATP", "VWAP"}:
-        return raw.get("average_price")
-    if source == "LIMIT":
-        return custom_limit_price
-    return None
-
-
-def _is_custom_limit_source(price_source: str | None) -> bool:
-    return str(price_source or "LIMIT").strip().upper() in {"LIMIT", "CUSTOM"}
-
-
 def _exit_gtt_plan(
     *,
     entry_price: float,
@@ -556,24 +509,8 @@ class LiveLegRequest(StrictModel):
     option_type: Literal["CE", "PE"] | None = None
     side: Literal["BUY", "SELL"]
     lots: int = Field(default=1, gt=0, le=10000)
-    order_type: Literal["MARKET", "LIMIT", "SL", "SL-M"] = "LIMIT"
+    order_type: Literal["MARKET", "LIMIT", "SL", "SL-M"] = "MARKET"
     limit_price: float | None = Field(default=None, gt=0)
-    price_source: Literal[
-        "CUSTOM",
-        "LIMIT",
-        "MARKET",
-        "LTP",
-        "BID",
-        "ASK",
-        "MID",
-        "OPEN",
-        "HIGH",
-        "LOW",
-        "CLOSE",
-        "PREV_CLOSE",
-        "ATP",
-        "VWAP",
-    ] = "LIMIT"
     trigger_price: float | None = Field(default=None, gt=0)
     stop_loss: float | None = Field(default=None, lt=0)
     take_profit: float | None = Field(default=None, gt=0)
@@ -2873,36 +2810,7 @@ def create_app(
             lot_size = int(row.get("lot_size") or 1)
             quantity = leg.lots * lot_size
             quote = current.quote(payload.exchange, leg.tradingsymbol)
-            effective_limit_price = leg.limit_price
-            if leg.order_type == "LIMIT":
-                effective_limit_price = _resolve_limit_price(
-                    quote,
-                    price_source=leg.price_source,
-                    custom_limit_price=leg.limit_price,
-                )
-                if effective_limit_price is None and _is_custom_limit_source(
-                    leg.price_source
-                ):
-                    effective_limit_price = (
-                        quote.ask if leg.side == "BUY" else quote.bid
-                    )
-                    if effective_limit_price is None or effective_limit_price <= 0:
-                        effective_limit_price = quote.last_price
-            if leg.order_type == "LIMIT" and (
-                effective_limit_price is None or effective_limit_price <= 0
-            ):
-                raise HTTPException(
-                    status_code=422,
-                    detail={
-                        "code": "LIMIT_PRICE_REQUIRED",
-                        "message": "LIMIT orders require a positive limit price.",
-                    },
-                )
-            entry_price = (
-                effective_limit_price
-                if leg.order_type == "LIMIT" and effective_limit_price is not None
-                else quote.ask if leg.side == "BUY" else quote.bid
-            )
+            entry_price = quote.ask if leg.side == "BUY" else quote.bid
             if entry_price is None or entry_price <= 0:
                 entry_price = quote.last_price
             exit_price = quote.bid if leg.side == "BUY" else quote.ask
@@ -2974,8 +2882,8 @@ def create_app(
                         else {}
                     ),
                     **(
-                        {"price": effective_limit_price}
-                        if leg.order_type == "LIMIT" and effective_limit_price
+                        {"price": leg.limit_price}
+                        if leg.order_type == "LIMIT" and leg.limit_price
                         else {}
                     ),
                     **(
@@ -3010,12 +2918,7 @@ def create_app(
                     "entry_price": entry_price,
                     "exit_price": exit_price,
                     "order_type": leg.order_type,
-                    "price_source": leg.price_source,
-                    "limit_price": (
-                        leg.limit_price
-                        if _is_custom_limit_source(leg.price_source)
-                        else effective_limit_price
-                    ),
+                    "limit_price": leg.limit_price,
                     "status": "VALIDATED",
                     "order_id": None,
                     "fill_quantity": 0,
@@ -3311,34 +3214,10 @@ def create_app(
                         "message": "Live quote is missing or stale.",
                     },
                 )
-            if leg["order_type"] == "LIMIT":
-                price_source = leg.get("price_source", "LIMIT")
-                executable_price = _resolve_limit_price(
-                    live_quote,
-                    price_source=price_source,
-                    custom_limit_price=leg.get("limit_price"),
-                )
-                if executable_price is None and _is_custom_limit_source(price_source):
-                    executable_price = (
-                        live_quote.ask
-                        if leg["side"] == "BUY"
-                        else live_quote.bid
-                    )
-                    if executable_price is None or executable_price <= 0:
-                        executable_price = live_quote.last_price
-            else:
-                executable_price = (
-                    live_quote.ask if leg["side"] == "BUY" else live_quote.bid
-                )
+            executable_price = (
+                live_quote.ask if leg["side"] == "BUY" else live_quote.bid
+            )
             if executable_price is None or executable_price <= 0:
-                if leg["order_type"] == "LIMIT":
-                    raise HTTPException(
-                        status_code=422,
-                        detail={
-                            "code": "LIVE_LIMIT_PRICE_UNAVAILABLE",
-                            "message": "The selected live price source is unavailable.",
-                        },
-                    )
                 executable_price = live_quote.last_price
             try:
                 _exit_gtt_plan(
@@ -3356,8 +3235,6 @@ def create_app(
                     },
                 ) from exc
             revalidated_legs[-1]["entry_price"] = float(executable_price)
-            if leg["order_type"] == "LIMIT":
-                revalidated_legs[-1]["limit_price"] = float(executable_price)
             revalidated_notional += abs(executable_price * quantity)
 
             basket_margin_orders.append(
@@ -3369,8 +3246,8 @@ def create_app(
                     "product": "NRML",
                     "order_type": leg["order_type"],
                     **(
-                        {"price": executable_price}
-                        if leg["order_type"] == "LIMIT"
+                        {"price": leg["limit_price"]}
+                        if leg["order_type"] == "LIMIT" and leg["limit_price"]
                         else {}
                     ),
                 }
@@ -3607,11 +3484,7 @@ def create_app(
                                 if submitted_leg.get("product") in {"MIS", "NRML"}
                                 else "NRML"
                             ),
-                            order_type="LIMIT",
-                            price=(
-                                float(submitted_leg.get("limit_price") or 0)
-                                or float(submitted_leg.get("entry_price") or 0)
-                            ),
+                            order_type="MARKET",
                             tag=compensation_tag,
                             validity=(
                                 submitted_leg.get("validity")

@@ -1,7 +1,6 @@
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from threading import Event
-from types import SimpleNamespace
 
 import pandas as pd
 import pytest
@@ -21,69 +20,8 @@ from optopsy.live_server import (
     LivePreviewRequest,
     OptopsySimulationRequest,
     _option_metrics,
-    _resolve_limit_price,
     create_app,
 )
-
-
-def test_live_leg_accepts_limit_and_market_order_types():
-    base = {
-        "exchange": "NFO",
-        "tradingsymbol": "NIFTY25DEC25000CE",
-        "side": "BUY",
-        "lots": 1,
-    }
-    limit_leg = LiveLegRequest(**base, order_type="LIMIT", limit_price=125.5)
-    market_leg = LiveLegRequest(**base, order_type="MARKET")
-    ltp_leg = LiveLegRequest(**base, order_type="LIMIT", price_source="LTP")
-
-    assert limit_leg.order_type == "LIMIT"
-    assert limit_leg.limit_price == 125.5
-    assert limit_leg.price_source == "LIMIT"
-    assert market_leg.order_type == "MARKET"
-    assert market_leg.limit_price is None
-    assert ltp_leg.order_type == "LIMIT"
-    assert ltp_leg.price_source == "LTP"
-
-
-def test_resolve_limit_price_supports_kite_market_fields():
-    quote = SimpleNamespace(
-        bid=100.0,
-        ask=102.0,
-        last_price=101.0,
-        raw={
-            "ohlc": {"open": 98.0, "high": 104.0, "low": 96.0, "close": 99.0},
-            "average_price": 100.5,
-        },
-    )
-
-    assert _resolve_limit_price(
-        quote, price_source="LTP", custom_limit_price=None
-    ) == 101.0
-    assert _resolve_limit_price(
-        quote, price_source="BID", custom_limit_price=None
-    ) == 100.0
-    assert _resolve_limit_price(
-        quote, price_source="ASK", custom_limit_price=None
-    ) == 102.0
-    assert _resolve_limit_price(
-        quote, price_source="MID", custom_limit_price=None
-    ) == 101.0
-    assert _resolve_limit_price(
-        quote, price_source="OPEN", custom_limit_price=None
-    ) == 98.0
-    assert _resolve_limit_price(
-        quote, price_source="HIGH", custom_limit_price=None
-    ) == 104.0
-    assert _resolve_limit_price(
-        quote, price_source="LOW", custom_limit_price=None
-    ) == 96.0
-    assert _resolve_limit_price(
-        quote, price_source="CLOSE", custom_limit_price=None
-    ) == 99.0
-    assert _resolve_limit_price(
-        quote, price_source="ATP", custom_limit_price=None
-    ) == 100.5
 
 
 class FakeBroker:

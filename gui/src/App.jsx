@@ -31,9 +31,7 @@ import {
   cancelOrder,
   fetchBasketMargins,
   fetchReconciliation,
-  fetchQuote,
 } from "./api";
-import { buildPresetLegs, STRATEGY_PRESETS } from "./strategyBuilder.js";
 
 const EXCHANGES = ["NFO", "BFO", "MCX", "CDS"];
 const DEFAULT_UNDERLYINGS = ["NIFTY", "BANKNIFTY", "FINNIFTY", "MIDCPNIFTY"];
@@ -217,23 +215,6 @@ function formatOiChange(value, mode) {
   return mode === "percentage"
     ? `${sign}${value.toFixed(2)}%`
     : `${sign}${value.toLocaleString("en-IN", { maximumFractionDigits: 0 })}`;
-}
-
-function contractFlowSignal(contract) {
-  const type = String(contract?.instrument_type || "").toUpperCase();
-  const oiDelta = Number(contract?.oi_change);
-  const priceDelta = quoteChange(contract);
-  if (!Number.isFinite(oiDelta) || !Number.isFinite(priceDelta)) return "neutral";
-  if (oiDelta <= 0) return "neutral";
-  if (type === "CE") return priceDelta >= 0 ? "bullish" : "bearish";
-  if (type === "PE") return priceDelta >= 0 ? "bearish" : "bullish";
-  return "neutral";
-}
-
-function suggestionForSignal(signal, optionType) {
-  if (signal === "bullish") return optionType === "CE" ? "BUY" : "SELL";
-  if (signal === "bearish") return optionType === "PE" ? "BUY" : "SELL";
-  return null;
 }
 
 function ISTClock() {
@@ -582,7 +563,6 @@ export default function App() {
   const [expiry, setExpiry] = useState("");
   const [contracts, setContracts] = useState([]);
   const [expiries, setExpiries] = useState([]);
-  const [backContracts, setBackContracts] = useState([]);
   const [chainMode, setChainMode] = useState("greeks");
   const [oiChangeMode, setOiChangeMode] = useState("percentage");
   const [strikeRange, setStrikeRange] = useState(10);
@@ -603,26 +583,14 @@ export default function App() {
   const [gttOrders, setGttOrders] = useState([]);
   const [brokerOrders, setBrokerOrders] = useState([]);
   const [brokerTrades, setBrokerTrades] = useState([]);
-  const [chainScope, setChainScope] = useState("");
-  const [premiumBandMin, setPremiumBandMin] = useState(25);
-  const [premiumBandMax, setPremiumBandMax] = useState(35);
-  const [targetPoints, setTargetPoints] = useState(30);
-  const [stopLossPoints, setStopLossPoints] = useState(12);
-  const [selectedStrategyPreset, setSelectedStrategyPreset] = useState("iron_condor");
   const chainTableRef = useRef(null);
 
   const selectUnderlying = (symbol, selectedExchange = exchange) => {
-    const nextUnderlying = String(symbol || "").trim().toUpperCase();
     setExchange(selectedExchange);
-    setUnderlying(nextUnderlying);
+    setUnderlying(String(symbol || "").trim().toUpperCase());
     setExpiry("");
     setContracts([]);
     setExpiries([]);
-    setBackContracts([]);
-    setChainScope("");
-    setUnderlyingInstrumentToken(null);
-    setIvPercentile(null);
-    setOrderTicket(null);
     setLegs([]);
     setPreview(null);
     setIntent(null);
@@ -778,19 +746,11 @@ export default function App() {
       fetchOptionChain({ exchange, underlying, expiry, strikeRange }).then((result) => {
         if (!active) return;
         if (result.error) {
-          setChainScope("");
           setError(result.error);
           setContracts([]);
           setExpiries([]);
           return;
         }
-        if (
-          String(result.data?.exchange || "").toUpperCase() !== exchange
-          || String(result.data?.underlying || "").toUpperCase() !== underlying
-        ) {
-          return;
-        }
-        setChainScope(`${exchange}:${underlying}:${result.data?.expiry || "nearest"}:${strikeRange}`);
         setError("");
         setContracts(result.data?.contracts || []);
         setExpiries(result.data?.expiries || []);
@@ -809,44 +769,9 @@ export default function App() {
   }, [auth?.authenticated, exchange, underlying, expiry, strikeRange]);
 
   useEffect(() => {
-    if (!auth?.authenticated || !expiries.length) {
-      setBackContracts([]);
-      return;
-    }
-    const selectedIndex = expiry ? expiries.indexOf(expiry) : 0;
-    const backExpiry = expiries[Math.max(selectedIndex + 1, 1)];
-    if (!backExpiry || backExpiry === expiry) {
-      setBackContracts([]);
-      return;
-    }
-    let active = true;
-    fetchOptionChain({
-      exchange,
-      underlying,
-      expiry: backExpiry,
-      strikeRange,
-    }).then((result) => {
-      if (!active) return;
-      if (
-        result.error
-        || String(result.data?.exchange || "").toUpperCase() !== exchange
-        || String(result.data?.underlying || "").toUpperCase() !== underlying
-      ) {
-        setBackContracts([]);
-        return;
-      }
-      setBackContracts(result.data?.contracts || []);
-    });
-    return () => {
-      active = false;
-    };
-  }, [auth?.authenticated, exchange, underlying, expiry, expiries, strikeRange]);
-
-  useEffect(() => {
     if (!auth?.authenticated) return;
     let active = true;
     const applyTicks = () => {
-      if (!chainScope) return;
       fetchTickerTicks().then((result) => {
         if (!active || result.error) return;
         const ticks = result.data?.ticks || {};
@@ -897,14 +822,12 @@ export default function App() {
       active = false;
       window.clearInterval(tickTimer);
     };
-  }, [auth?.authenticated, underlyingInstrumentToken, chainScope]);
+  }, [auth?.authenticated, underlyingInstrumentToken]);
 
   const strikes = useMemo(
     () => [...new Set(contracts.map((contract) => Number(contract.strike)))].sort((a, b) => a - b),
     [contracts],
   );
-
-  const strikesSignature = useMemo(() => strikes.join(","), [strikes]);
 
   const maximumOiChange = useMemo(
     () => Math.max(
@@ -973,80 +896,6 @@ export default function App() {
     return { ...totals, pcr, daysToExpiry, spot, atm, atmIv, maxPain };
   }, [contracts, expiry, strikes]);
 
-  const strategyEstimate = useMemo(() => {
-    let netEntry = 0;
-    let grossPremium = 0;
-    let grossLots = 0;
-    legs.forEach((leg) => {
-      const lots = Math.max(1, Number(leg.lots) || 1);
-      const price = Number(leg.limit_price);
-      if (!Number.isFinite(price) || price <= 0) return;
-      grossLots += lots;
-      grossPremium += price * lots;
-      netEntry += leg.side === "BUY" ? price * lots : -price * lots;
-    });
-    return {
-      legCount: legs.length,
-      grossLots,
-      grossPremium,
-      netEntry,
-      targetExit: netEntry + Number(targetPoints || 25),
-      targetEnabled: Number(targetPoints || 25),
-    };
-  }, [legs, targetPoints]);
-
-  const strategyInsights = useMemo(() => {
-    const minPremium = Math.min(premiumBandMin, premiumBandMax);
-    const maxPremium = Math.max(premiumBandMin, premiumBandMax);
-    const rankedContracts = contracts
-      .filter((contract) => {
-        const premium = Number(contract?.last_price);
-        return Number.isFinite(premium) && premium >= minPremium && premium <= maxPremium;
-      })
-      .map((contract) => {
-        const optionType = String(contract?.instrument_type || "").toUpperCase();
-        const signal = contractFlowSignal(contract);
-        const suggestedSide = suggestionForSignal(signal, optionType);
-        const oiChangeValue = oiChangeMode === "percentage"
-          ? Number(contract?.oi_change_percentage)
-          : Number(contract?.oi_change);
-        const oiScore = oiChangeMode === "percentage"
-          ? Math.min(1, Math.abs(oiChangeValue || 0) / 30)
-          : Math.min(1, Math.abs(oiChangeValue || 0) / 10000);
-        const momentumScore = Math.min(1, Math.abs(quoteChange(contract) || 0) / 5);
-        const liquidityScore = Math.min(
-          1,
-          (Math.log1p(Math.max(0, Number(contract?.oi) || 0))
-            + Math.log1p(Math.max(0, Number(contract?.volume) || 0))) / 20,
-        );
-        const confidence = (oiScore * 0.4) + (momentumScore * 0.35) + (liquidityScore * 0.25);
-        return {
-          ...contract,
-          signal,
-          suggestedSide,
-          confidence,
-          priceChange: quoteChange(contract),
-          oiChangeValue,
-        };
-      })
-      .filter((contract) => contract.suggestedSide)
-      .sort((left, right) => right.confidence - left.confidence);
-
-    const biasScore = rankedContracts.reduce((score, contract) => {
-      if (contract.signal === "bullish") return score + contract.confidence;
-      if (contract.signal === "bearish") return score - contract.confidence;
-      return score;
-    }, 0);
-    const marketBias = biasScore > 0.75 ? "bullish" : biasScore < -0.75 ? "bearish" : "neutral";
-
-    return {
-      marketBias,
-      opportunities: rankedContracts.slice(0, 8),
-      evaluatedContracts: rankedContracts.length,
-      premiumBand: [minPremium, maxPremium],
-    };
-  }, [contracts, premiumBandMin, premiumBandMax, oiChangeMode]);
-
     useEffect(() => {
       setIvPercentile(null);
       if (!chainMetrics.atm || !expiry || !chainMetrics.atmIv) return;
@@ -1097,31 +946,7 @@ export default function App() {
         option_type: optionType,
         side,
         lots: 1,
-        order_type: "LIMIT",
-        limit_price: Number(contract.last_price) > 0 ? Number(contract.last_price) : null,
-      },
-    ]);
-  };
-
-  const addOpportunityLeg = (opportunity) => {
-    const side = opportunity?.suggestedSide;
-    const optionType = String(opportunity?.instrument_type || "").toUpperCase();
-    if (!side || !["CE", "PE"].includes(optionType)) return;
-    setLegs((current) => [
-      ...current,
-      {
-        exchange,
-        tradingsymbol: opportunity.tradingsymbol,
-        instrument_token: opportunity.instrument_token,
-        expiry: opportunity.expiry,
-        strike: Number(opportunity.strike),
-        option_type: optionType,
-        side,
-        lots: 1,
-        order_type: "LIMIT",
-        limit_price: Number(opportunity.last_price) > 0 ? Number(opportunity.last_price) : null,
-        take_profit: Math.max(1, Number(targetPoints) || 30),
-        stop_loss: -Math.max(1, Number(stopLossPoints) || 12),
+        order_type: "MARKET",
       },
     ]);
   };
@@ -1146,7 +971,7 @@ export default function App() {
       strike: Number(contract.strike),
       contract,
       lots: 1,
-      orderType: "LIMIT",
+      orderType: "MARKET",
       limitPrice: Number(contract.last_price) > 0 ? Number(contract.last_price) : "",
       validity: "DAY",
       validityTtl: null,
@@ -1160,13 +985,6 @@ export default function App() {
 
   const submitOrderTicket = async () => {
     if (!orderTicket) return;
-    if (
-      orderTicket.orderType === "LIMIT"
-      && (!Number(orderTicket.limitPrice) || Number(orderTicket.limitPrice) <= 0)
-    ) {
-      setError("LIMIT orders require a positive limit price.");
-      return;
-    }
     if (
       orderTicket.orderType === "SL"
       && (!Number(orderTicket.limitPrice) || !Number(orderTicket.triggerPrice))
@@ -1234,12 +1052,10 @@ export default function App() {
       option_type: orderTicket.optionType,
       side: orderTicket.side,
       lots: Math.max(1, Number(orderTicket.lots) || 1),
-      order_type: orderTicket.orderType === "MARKET" ? "LIMIT" : orderTicket.orderType,
+      order_type: orderTicket.orderType,
       ...(orderTicket.orderType === "LIMIT" || orderTicket.orderType === "SL"
         ? { limit_price: Number(orderTicket.limitPrice) > 0 ? Number(orderTicket.limitPrice) : null }
-        : orderTicket.orderType === "MARKET"
-          ? { limit_price: Number(orderTicket.limitPrice) > 0 ? Number(orderTicket.limitPrice) : null }
-          : {}),
+        : {}),
       product: orderTicket.product,
       validity: orderTicket.validity,
       ...(orderTicket.validity === "TTL" && orderTicket.validityTtl
@@ -1285,33 +1101,47 @@ export default function App() {
   };
 
   const applyPreset = (preset) => {
-    setLegs(buildPresetLegs({
-      preset,
-      strikes,
-      spot: Number(chainMetrics.spot) > 0 ? Number(chainMetrics.spot) : chainMetrics.atm,
-      contracts,
-      backContracts,
-      exchange,
-      targetPoints,
-      stopLossPoints,
-    }));
+    if (!strikes.length) return;
+    const spotIndex = strikes.reduce(
+      (best, strike, index) => Math.abs(strike - (strikes[best] || strike)) < 0 ? best : index,
+      0,
+    );
+    const atm = strikes[spotIndex];
+    const nextIndex = Math.min(spotIndex + 2, strikes.length - 1);
+    const prevIndex = Math.max(spotIndex - 2, 0);
+    const recipes = {
+      "Buy Call": [["BUY", "CE", atm]],
+      "Buy Put": [["BUY", "PE", atm]],
+      "Bull Call Spread": [["BUY", "CE", atm], ["SELL", "CE", strikes[nextIndex]]],
+      "Bull Put Spread": [["SELL", "PE", atm], ["BUY", "PE", strikes[prevIndex]]],
+      "Long Straddle": [["BUY", "CE", atm], ["BUY", "PE", atm]],
+      "Iron Condor": [
+        ["BUY", "PE", strikes[prevIndex]],
+        ["SELL", "PE", atm],
+        ["SELL", "CE", atm],
+        ["BUY", "CE", strikes[nextIndex]],
+      ],
+    };
+    setLegs(
+      (recipes[preset] || []).map(([side, type, strike]) => {
+        const contract = contracts.find(
+          (item) => Number(item.strike) === Number(strike)
+            && String(item.instrument_type).toUpperCase() === type,
+        );
+        return contract ? {
+          exchange,
+          tradingsymbol: contract.tradingsymbol,
+          instrument_token: contract.instrument_token,
+          expiry: contract.expiry,
+          strike: Number(contract.strike),
+          option_type: type,
+          side,
+          lots: 1,
+          order_type: "MARKET",
+        } : null;
+      }).filter(Boolean),
+    );
   };
-
-  useEffect(() => {
-    if (!auth?.authenticated || !strikes.length) return;
-    applyPreset(selectedStrategyPreset);
-  }, [
-    auth?.authenticated,
-    selectedStrategyPreset,
-    exchange,
-    underlying,
-    expiry,
-    strikesSignature,
-    chainMetrics.atm,
-    backContracts,
-    targetPoints,
-    stopLossPoints,
-  ]);
 
   const createPreview = async () => {
     setError("");
@@ -1319,7 +1149,7 @@ export default function App() {
     const result = await createLivePreview({
       exchange,
       underlying,
-      strategy: selectedStrategyPreset,
+      strategy: "TAFM_OPTION_STRATEGY",
       legs,
       idempotency_key: createIdempotencyKey("preview"),
     });
@@ -1878,251 +1708,16 @@ export default function App() {
         )}
 
         {page === "strategy" && (
-          <section className="panel strategy-builder-panel">
-            <header className="strategy-builder-header">
-              <div>
-                <h2>Derivative Strategy Builder</h2>
-                <p>{underlying} · {exchange} · {expiry || "Nearest expiry"}</p>
-              </div>
-              <div className="strategy-builder-status">
-                <span>Spot <strong>{chainMetrics.spot ? formatPrice(chainMetrics.spot) : "—"}</strong></span>
-                <span>ATM <strong>{chainMetrics.atm == null ? "—" : Number(chainMetrics.atm).toLocaleString("en-IN")}</strong></span>
-              </div>
-            </header>
-
-            <div className="strategy-toolbar">
-              <label className="strategy-toolbar-primary">
-                Strategy
-                <select
-                  value={selectedStrategyPreset}
-                  onChange={(event) => setSelectedStrategyPreset(event.target.value)}
-                >
-                  {[...new Set(STRATEGY_PRESETS.map((preset) => preset.category))].map((category) => (
-                    <optgroup key={category} label={category}>
-                      {STRATEGY_PRESETS.filter((preset) => preset.category === category).map((preset) => (
-                        <option key={preset.key} value={preset.key}>{preset.label}</option>
-                      ))}
-                    </optgroup>
-                  ))}
-                </select>
-              </label>
-              <label>
-                Expiry
-                <select
-                  aria-label="Strategy expiry"
-                  value={expiry}
-                  onChange={(event) => setExpiry(event.target.value)}
-                >
-                  {expiries.map((item) => (
-                    <option key={item} value={item}>{item}</option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                Strikes
-                <select
-                  aria-label="Strategy strike range"
-                  value={strikeRange}
-                  onChange={(event) => setStrikeRange(Number(event.target.value))}
-                >
-                  {[5, 10, 15, 20, 25, 30, 35, 40, 45, 50].map((range) => (
-                    <option key={range} value={range}>± {range}</option>
-                  ))}
-                  <option value="0">All</option>
-                </select>
-              </label>
-              <label>
-                View
-                <select
-                  aria-label="Strategy chain view"
-                  value={chainMode}
-                  onChange={(event) => setChainMode(event.target.value)}
-                >
-                  <option value="oi">OI</option>
-                  <option value="greeks">Greeks</option>
-                </select>
-              </label>
-              {chainMode === "oi" && (
-                <label>
-                  OI change
-                  <select
-                    aria-label="Strategy OI change display"
-                    value={oiChangeMode}
-                    onChange={(event) => setOiChangeMode(event.target.value)}
-                  >
-                    <option value="percentage">Percentage</option>
-                    <option value="absolute">Absolute</option>
-                  </select>
-                </label>
-              )}
+          <section className="panel">
+            <h2>Derivative Strategy Builder</h2>
+            <div className="strategy-presets">
+              {["Buy Call", "Buy Put", "Bull Call Spread", "Bull Put Spread", "Long Straddle", "Iron Condor"].map((preset) => (
+                <button key={preset} onClick={() => applyPreset(preset)}>{preset}</button>
+              ))}
             </div>
-
-            <div className="strategy-main-grid">
-              <div className="strategy-builder-main">
-                <section className="strategy-card">
-                  <div className="strategy-card-header">
-                    <div>
-                      <span className="strategy-card-kicker">Scanner</span>
-                      <h3>Premium & risk</h3>
-                    </div>
-                    <span className={`strategy-flow-badge strategy-flow-badge--${strategyInsights.marketBias}`}>
-                      {strategyInsights.marketBias} flow
-                    </span>
-                  </div>
-                  <div className="strategy-scanner-controls">
-                    <label>
-                      Premium min
-                      <input
-                        type="number"
-                        step="0.05"
-                        min="1"
-                        value={premiumBandMin}
-                        onChange={(event) => setPremiumBandMin(Number(event.target.value) || 25)}
-                      />
-                    </label>
-                    <label>
-                      Premium max
-                      <input
-                        type="number"
-                        step="0.05"
-                        min="1"
-                        value={premiumBandMax}
-                        onChange={(event) => setPremiumBandMax(Number(event.target.value) || 35)}
-                      />
-                    </label>
-                    <label>
-                      Target pts
-                      <input
-                        type="number"
-                        step="0.05"
-                        min="1"
-                        value={targetPoints}
-                        onChange={(event) => setTargetPoints(Number(event.target.value) || 30)}
-                      />
-                    </label>
-                    <label>
-                      Stop pts
-                      <input
-                        type="number"
-                        step="0.05"
-                        min="1"
-                        value={stopLossPoints}
-                        onChange={(event) => setStopLossPoints(Number(event.target.value) || 12)}
-                      />
-                    </label>
-                  </div>
-                  <div className="strategy-estimate-grid">
-                    <div>
-                      <span>Net entry</span>
-                      <strong className={strategyEstimate.netEntry <= 0 ? "positive" : "negative"}>
-                        ₹{formatPrice(strategyEstimate.netEntry)}
-                      </strong>
-                    </div>
-                    <div>
-                      <span>Target</span>
-                      <strong>+{strategyEstimate.targetEnabled.toFixed(2)} pts</strong>
-                    </div>
-                    <div>
-                      <span>Stop</span>
-                      <strong>-{Number(stopLossPoints).toFixed(2)} pts</strong>
-                    </div>
-                    <div>
-                      <span>Lots / Legs</span>
-                      <strong>{strategyEstimate.grossLots} / {strategyEstimate.legCount}</strong>
-                    </div>
-                  </div>
-                </section>
-
-                <section className="strategy-card strategy-legs-card">
-                  <div className="strategy-card-header">
-                    <div>
-                      <span className="strategy-card-kicker">Live legs</span>
-                      <h3>Strategy legs</h3>
-                    </div>
-                    <span className="strategy-card-count">{legs.length} leg{legs.length === 1 ? "" : "s"}</span>
-                  </div>
-                  <LegEditor
-                    legs={legs}
-                    setLegs={setLegs}
-                    contracts={contracts}
-                    exchange={exchange}
-                  />
-                </section>
-
-                <div className="strategy-builder-actions">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      applyPreset(selectedStrategyPreset);
-                      setPreview(null);
-                      setIntent(null);
-                    }}
-                  >
-                    Apply strategy
-                  </button>
-                  <button className="execute" onClick={createPreview} disabled={!legs.length}>
-                    Preview live trade
-                  </button>
-                </div>
-              </div>
-
-              <aside className="strategy-builder-aside">
-                <section className="strategy-card strategy-market-card">
-                  <div className="strategy-card-header">
-                    <div>
-                      <span className="strategy-card-kicker">Chain</span>
-                      <h3>Market context</h3>
-                    </div>
-                  </div>
-                  <div className={`strategy-bias strategy-bias--${strategyInsights.marketBias}`}>
-                    <strong>{strategyInsights.marketBias.toUpperCase()}</strong>
-                    <span>{strategyInsights.evaluatedContracts} matches</span>
-                  </div>
-                  <div className="strategy-market-context">
-                    <div><span>PCR</span><strong>{chainMetrics.pcr.toFixed(2)}</strong></div>
-                    <div><span>Max Pain</span><strong>{chainMetrics.maxPain == null ? "—" : Number(chainMetrics.maxPain).toLocaleString("en-IN")}</strong></div>
-                    <div><span>ATM IV</span><strong>{formatIv(chainMetrics.atmIv)}</strong></div>
-                    <div><span>IV Percentile</span><strong>{ivPercentile?.iv_percentile == null ? "—" : `${ivPercentile.iv_percentile.toFixed(1)}%`}</strong></div>
-                  </div>
-                </section>
-
-                <section className="strategy-card strategy-opportunities-card">
-                  <div className="strategy-card-header">
-                    <div>
-                      <span className="strategy-card-kicker">Ranking</span>
-                      <h3>Premium opportunities</h3>
-                    </div>
-                    <span className="strategy-card-count">
-                      ₹{strategyInsights.premiumBand[0].toFixed(0)}–{strategyInsights.premiumBand[1].toFixed(0)}
-                    </span>
-                  </div>
-                  {strategyInsights.opportunities.length ? (
-                    <div className="strategy-opportunity-list">
-                      {strategyInsights.opportunities.map((contract) => (
-                        <div className="strategy-opportunity-row" key={contract.instrument_token || contract.tradingsymbol}>
-                          <div className="strategy-opportunity-contract">
-                            <strong>{contract.tradingsymbol}</strong>
-                            <span>{contract.suggestedSide} · {contract.instrument_type}</span>
-                          </div>
-                          <div>
-                            <strong>₹{formatPrice(contract.last_price)}</strong>
-                            <span>{formatOiChange(contract.oiChangeValue, oiChangeMode)} OI</span>
-                          </div>
-                          <div>
-                            <strong>{Math.round(contract.confidence * 100)}%</strong>
-                            <span>{contract.signal}</span>
-                          </div>
-                          <button type="button" onClick={() => addOpportunityLeg(contract)}>Add</button>
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <p className="muted strategy-empty">
-                      No contracts match the selected premium band.
-                    </p>
-                  )}
-                </section>
-              </aside>
+            <LegEditor legs={legs} setLegs={setLegs} />
+            <div className="actions">
+              <button onClick={createPreview} disabled={!legs.length}>Preview live trade</button>
             </div>
           </section>
         )}
@@ -2244,12 +1839,7 @@ export default function App() {
                 ) : <p className="muted">No GTT / GTC orders.</p>}
               </section>
             </div>
-            <LegEditor
-              legs={legs}
-              setLegs={setLegs}
-              contracts={contracts}
-              exchange={exchange}
-            />
+            <LegEditor legs={legs} setLegs={setLegs} />
             <div className="actions">
               <button onClick={createPreview} disabled={!legs.length}>Preview live trade</button>
               <button
@@ -2373,6 +1963,14 @@ export default function App() {
                 </div>
 
                 <div className="order-ticket-row order-ticket-order-types">
+                  <label>
+                    <input
+                      type="radio"
+                      checked={orderTicket.orderType === "MARKET"}
+                      onChange={() => setOrderTicket((ticket) => ({ ...ticket, orderType: "MARKET" }))}
+                    />
+                    <span>Market</span>
+                  </label>
                   <label>
                     <input
                       type="radio"
@@ -2518,213 +2116,17 @@ export default function App() {
   );
 }
 
-function LegEditor({ legs, setLegs, contracts = [], exchange = "NFO" }) {
-  const strikes = [...new Set(
-    contracts.map((contract) => Number(contract.strike)).filter(Number.isFinite),
-  )].sort((left, right) => left - right);
-  const [side, setSide] = useState("BUY");
-  const [optionType, setOptionType] = useState("CE");
-  const [strike, setStrike] = useState(strikes[0] || "");
-  const [lots, setLots] = useState(1);
-  const [orderType, setOrderType] = useState("LIMIT");
-  const [priceSource, setPriceSource] = useState("LIMIT");
-  const [limitPrice, setLimitPrice] = useState("");
-
-  const resolveContractPrice = (contract, source) => {
-    if (!contract) return null;
-    const depth = contract.depth || {};
-    const buyDepth = Array.isArray(depth.buy) ? depth.buy : [];
-    const sellDepth = Array.isArray(depth.sell) ? depth.sell : [];
-    const bestBid = Number(contract.bid) || Number(buyDepth[0]?.price) || null;
-    const bestAsk = Number(contract.ask) || Number(sellDepth[0]?.price) || null;
-    const ohlc = contract.ohlc || {};
-    const candidates = {
-      BID: bestBid,
-      ASK: bestAsk,
-      LTP: contract.last_price,
-      MID: bestBid && bestAsk ? (bestBid + bestAsk) / 2 : contract.last_price,
-      OPEN: ohlc.open,
-      HIGH: ohlc.high,
-      LOW: ohlc.low,
-      CLOSE: ohlc.close,
-      PREV_CLOSE: ohlc.close,
-      ATP: contract.average_price,
-      VWAP: contract.average_price,
-    };
-    const price = Number(candidates[source]);
-    if (Number.isFinite(price) && price > 0) return price;
-    const fallback = Number(contract.last_price);
-    return Number.isFinite(fallback) && fallback > 0 ? fallback : null;
-  };
-
-  useEffect(() => {
-    if (strikes.length && !strikes.includes(Number(strike))) {
-      setStrike(strikes[0]);
-    }
-  }, [strikes.join(","), strike]);
-
-  useEffect(() => {
-    const contract = contracts.find(
-      (item) =>
-        Number(item.strike) === Number(strike)
-        && String(item.instrument_type).toUpperCase() === optionType,
-    );
-    if (!contract) {
-      setLimitPrice("");
-      return;
-    }
-    let active = true;
-    const applyLivePrice = async () => {
-      if (orderType === "MARKET") {
-        if (active) setLimitPrice("");
-        return;
-      }
-      const quoteResult = await fetchQuote(exchange, contract.tradingsymbol);
-      if (!active) return;
-      if (!quoteResult.error) {
-        const liveContract = {
-          ...contract,
-          last_price: Number(quoteResult.data?.last_price) > 0
-            ? Number(quoteResult.data.last_price)
-            : contract.last_price,
-          bid: Number(quoteResult.data?.bid) > 0
-            ? Number(quoteResult.data.bid)
-            : contract.bid,
-          ask: Number(quoteResult.data?.ask) > 0
-            ? Number(quoteResult.data.ask)
-            : contract.ask,
-        };
-        if (priceSource === "LIMIT") {
-          const customPrice = side === "BUY"
-            ? liveContract.ask
-            : liveContract.bid;
-          const resolved = Number(customPrice) > 0
-            ? Number(customPrice)
-            : resolveContractPrice(liveContract, "LTP");
-          setLimitPrice(resolved > 0 ? String(resolved) : "");
-          return;
-        }
-        const livePrice = resolveContractPrice(liveContract, priceSource);
-        setLimitPrice(livePrice > 0 ? String(livePrice) : "");
-        return;
-      }
-      if (priceSource === "LIMIT") {
-        const customPrice = side === "BUY"
-          ? Number(contract.ask)
-          : Number(contract.bid);
-        const fallback = customPrice > 0
-          ? customPrice
-          : resolveContractPrice(contract, "LTP");
-        setLimitPrice(fallback > 0 ? String(fallback) : "");
-        return;
-      }
-      const livePrice = resolveContractPrice(contract, priceSource);
-      setLimitPrice(livePrice > 0 ? String(livePrice) : "");
-    };
-    applyLivePrice();
-    return () => {
-      active = false;
-    };
-  }, [contracts, strike, optionType, side, priceSource, orderType, exchange]);
-
-  const addLeg = () => {
-    const contract = contracts.find(
-      (item) =>
-        Number(item.strike) === Number(strike)
-        && String(item.instrument_type).toUpperCase() === optionType,
-    );
-    const price = Number(limitPrice);
-    if (!contract) {
-      return;
-    }
-    if (orderType === "LIMIT" && (!Number.isFinite(price) || price <= 0)) {
-      return;
-    }
-    setLegs((current) => [
-      ...current,
-      {
-        exchange,
-        tradingsymbol: contract.tradingsymbol,
-        instrument_token: contract.instrument_token,
-        expiry: contract.expiry,
-        strike: Number(contract.strike),
-        option_type: optionType,
-        side,
-        lots: Math.max(1, Number(lots) || 1),
-        order_type: orderType,
-        price_source: orderType === "MARKET" ? "LIMIT" : priceSource,
-        ...(orderType === "LIMIT" ? { limit_price: price } : {}),
-        product: "NRML",
-        validity: "DAY",
-      },
-    ]);
-  };
-
+function LegEditor({ legs, setLegs }) {
+  if (!legs.length) return <p className="muted">No live legs selected.</p>;
   return (
-    <div className="leg-editor">
-      {!legs.length && <p className="muted leg-editor-empty">No live legs selected.</p>}
-      {legs.length > 0 && (
-        <div className="leg-editor-header">
-          <span>Contract</span>
-          <span>Side</span>
-          <span>Lots</span>
-          <span>Price level</span>
-          <span>Price type</span>
-          <span />
-        </div>
-      )}
-      <div className="leg-editor-list">
-        {legs.map((leg, index) => (
-          <div className="leg-row" key={`${leg.tradingsymbol}-${index}`}>
-            <div className="leg-contract">
-              <strong>{leg.tradingsymbol}</strong>
-              <span>{leg.option_type} · ₹{formatPrice(leg.strike)}</span>
-            </div>
-            <select
-              aria-label={`Leg ${index + 1} side`}
-              value={leg.side}
-              onChange={async (event) => {
-                const nextSide = event.target.value;
-                setLegs((current) =>
-                  current.map((item, itemIndex) =>
-                    itemIndex === index ? { ...item, side: nextSide } : item,
-                  ),
-                );
-                if (
-                  (leg.price_source === "LIMIT" || leg.price_source === "CUSTOM")
-                  && leg.order_type === "LIMIT"
-                ) {
-                  const contract = contracts.find(
-                    (candidate) =>
-                      candidate.tradingsymbol === leg.tradingsymbol
-                      || (
-                        Number(candidate.strike) === Number(leg.strike)
-                        && String(candidate.instrument_type).toUpperCase()
-                          === String(leg.option_type).toUpperCase()
-                      ),
-                  );
-                  if (!contract) return;
-                  const quoteResult = await fetchQuote(exchange, contract.tradingsymbol);
-                  if (quoteResult.error) return;
-                  const livePrice = nextSide === "BUY"
-                    ? Number(quoteResult.data?.ask)
-                    : Number(quoteResult.data?.bid);
-                  if (!(livePrice > 0)) return;
-                  setLegs((current) =>
-                    current.map((item, itemIndex) =>
-                      itemIndex === index
-                        ? { ...item, side: nextSide, limit_price: livePrice }
-                        : item,
-                    ),
-                  );
-                }
-              }}
-            >
-              <option value="BUY">BUY</option>
-              <option value="SELL">SELL</option>
-            </select>
+    <div>
+      {legs.map((leg, index) => (
+        <div className="leg-row" key={`${leg.tradingsymbol}-${index}`}>
+          <strong>{leg.side}</strong>
+          <span>{leg.tradingsymbol}</span>
+          <label>
+            Lots
             <input
-              aria-label={`Leg ${index + 1} lots`}
               type="number"
               min="1"
               value={leg.lots}
@@ -2736,212 +2138,12 @@ function LegEditor({ legs, setLegs, contracts = [], exchange = "NFO" }) {
                 ),
               )}
             />
-            <input
-              aria-label={`Leg ${index + 1} limit price`}
-              type="number"
-              min="0.05"
-              step="0.05"
-              disabled={
-                leg.order_type === "MARKET"
-                || (
-                  leg.price_source
-                  && leg.price_source !== "LIMIT"
-                  && leg.price_source !== "CUSTOM"
-                )
-              }
-              value={leg.limit_price || leg.limitPrice || ""}
-              onChange={(event) => setLegs((current) =>
-                current.map((item, itemIndex) =>
-                  itemIndex === index
-                    ? {
-                        ...item,
-                        limit_price: Number(event.target.value) > 0
-                          ? Number(event.target.value)
-                          : null,
-                      }
-                    : item,
-                ),
-              )}
-            />
-            <select
-              aria-label={`Leg ${index + 1} price type`}
-              value={
-                leg.order_type === "MARKET"
-                  ? "MARKET"
-                  : leg.price_source || "LIMIT"
-              }
-              onChange={async (event) => {
-                const priceType = event.target.value;
-                const contract = contracts.find(
-                  (candidate) =>
-                    candidate.tradingsymbol === leg.tradingsymbol
-                    || (
-                      Number(candidate.strike) === Number(leg.strike)
-                      && String(candidate.instrument_type).toUpperCase()
-                        === String(leg.option_type).toUpperCase()
-                    ),
-                );
-                if (priceType === "MARKET") {
-                  setLegs((current) =>
-                    current.map((item, itemIndex) =>
-                      itemIndex === index
-                        ? {
-                            ...item,
-                            order_type: "MARKET",
-                            price_source: "LIMIT",
-                            limit_price: null,
-                          }
-                        : item,
-                    ),
-                  );
-                  return;
-                }
-                let liveContract = contract;
-                if (contract) {
-                  const quoteResult = await fetchQuote(exchange, contract.tradingsymbol);
-                  if (!quoteResult.error) {
-                    liveContract = {
-                      ...contract,
-                      last_price: Number(quoteResult.data?.last_price) > 0
-                        ? Number(quoteResult.data.last_price)
-                        : contract.last_price,
-                      bid: Number(quoteResult.data?.bid) > 0
-                        ? Number(quoteResult.data.bid)
-                        : contract.bid,
-                      ask: Number(quoteResult.data?.ask) > 0
-                        ? Number(quoteResult.data.ask)
-                        : contract.ask,
-                    };
-                  }
-                }
-                const livePrice = priceType === "LIMIT"
-                  ? (
-                      leg.side === "BUY"
-                        ? Number(liveContract?.ask)
-                        : Number(liveContract?.bid)
-                    ) || resolveContractPrice(liveContract, "LTP")
-                  : resolveContractPrice(liveContract, priceType);
-                setLegs((current) =>
-                  current.map((item, itemIndex) => {
-                    if (itemIndex !== index) return item;
-                    return {
-                      ...item,
-                      order_type: "LIMIT",
-                      price_source: priceType,
-                      limit_price: livePrice,
-                    };
-                  }),
-                );
-              }}
-            >
-              <option value="MARKET">MARKET</option>
-              <option value="LIMIT">LIMIT</option>
-              <option value="LTP">LTP</option>
-              <option value="BID">BID</option>
-              <option value="ASK">ASK</option>
-              <option value="MID">MID (Bid/Ask)</option>
-              <option value="OPEN">OPEN</option>
-              <option value="HIGH">HIGH</option>
-              <option value="LOW">LOW</option>
-              <option value="CLOSE">CLOSE / PREV CLOSE</option>
-              <option value="ATP">ATP / VWAP</option>
-              <option value="OPEN">OPEN</option>
-              <option value="HIGH">HIGH</option>
-              <option value="LOW">LOW</option>
-              <option value="CLOSE">CLOSE / PREV CLOSE</option>
-              <option value="ATP">ATP / VWAP</option>
-            </select>
-            <button
-              type="button"
-              className="leg-remove"
-              aria-label={`Remove leg ${index + 1}`}
-              onClick={() => setLegs((current) => current.filter((_, itemIndex) => itemIndex !== index))}
-            >
-              Remove
-            </button>
-          </div>
-        ))}
-      </div>
-      <div className="leg-add-row">
-        <label>
-          Side
-          <select value={side} onChange={(event) => setSide(event.target.value)}>
-            <option value="BUY">BUY</option>
-            <option value="SELL">SELL</option>
-          </select>
-        </label>
-        <label>
-          Type
-          <select value={optionType} onChange={(event) => setOptionType(event.target.value)}>
-            <option value="CE">CE</option>
-            <option value="PE">PE</option>
-          </select>
-        </label>
-        <label>
-          Strike
-          <select value={strike} onChange={(event) => setStrike(event.target.value)}>
-            {strikes.map((item) => (
-              <option key={item} value={item}>{item.toLocaleString("en-IN")}</option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Lots
-          <input
-            type="number"
-            min="1"
-            value={lots}
-            onChange={(event) => setLots(Math.max(1, Number(event.target.value) || 1))}
-          />
-        </label>
-        <label>
-          Price
-          <input
-            type="number"
-            min="0.05"
-            step="0.05"
-            disabled={orderType === "MARKET" || priceSource !== "LIMIT"}
-            value={limitPrice}
-            onChange={(event) => setLimitPrice(event.target.value)}
-          />
-        </label>
-        <label>
-          Price type
-          <select
-            value={orderType === "MARKET" ? "MARKET" : priceSource}
-            onChange={(event) => {
-              const priceType = event.target.value;
-              if (priceType === "MARKET") {
-                setOrderType("MARKET");
-                setPriceSource("LIMIT");
-                return;
-              }
-              setOrderType("LIMIT");
-              setPriceSource(priceType);
-            }}
-          >
-            <option value="MARKET">MARKET</option>
-            <option value="LIMIT">LIMIT</option>
-            <option value="LTP">LTP</option>
-            <option value="BID">BID</option>
-            <option value="ASK">ASK</option>
-          </select>
-        </label>
-        <button
-          type="button"
-          onClick={addLeg}
-          disabled={
-            !strikes.length
-            || (
-              orderType === "LIMIT"
-              && priceSource === "LIMIT"
-              && !limitPrice
-            )
-          }
-        >
-          Add {optionType}
-        </button>
-      </div>
+          </label>
+          <button onClick={() => setLegs((current) => current.filter((_, itemIndex) => itemIndex !== index))}>
+            Remove
+          </button>
+        </div>
+      ))}
     </div>
   );
 }
