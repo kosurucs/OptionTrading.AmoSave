@@ -83,6 +83,16 @@ print(plan.rupee_pnl)        # 1875
 
 Lot count is not the target. It only scales the rupee P&L and risk.
 
+In the React Strategy Builder, the premium scanner is tuned for this workflow:
+
+- choose a premium band (for example 25–35 points)
+- rank contracts by OI change + premium momentum + liquidity
+- infer crowd flow bias (bullish, bearish, neutral)
+- add suggested legs with explicit target/stop points
+
+This keeps contract selection and entry timing tied to live chain flow while
+retaining strategy-level premium validation on preview/execute.
+
 For a multi-leg debit or credit strategy, the target is the combined net
 premium P&L:
 
