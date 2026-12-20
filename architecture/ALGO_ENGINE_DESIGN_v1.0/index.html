@@ -1,0 +1,2961 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Live options trading and backtesting platform for Python">
+      
+      
+        <meta name="author" content="Michael Chu">
+      
+      
+        <link rel="canonical" href="https://kosurucs.github.io/OptionTrading.AmoSave/architecture/ALGO_ENGINE_DESIGN_v1.0/">
+      
+      
+        <link rel="prev" href="../ALGO_ENGINE_DESIGN/">
+      
+      
+        <link rel="next" href="../ALGO_ENGINE_DESIGN_v0.1/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/logo-small.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>Algo Engine v1.0 - OptionTrading.AmoSave Documentation</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Onest:300,300i,400,400i,700,700i%7CJetBrains+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Onest";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/_mkdocstrings.css">
+    
+      <link rel="stylesheet" href="../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#algo-engine-design-v10" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="OptionTrading.AmoSave Documentation" class="md-header__button md-logo" aria-label="OptionTrading.AmoSave Documentation" data-md-component="logo">
+      
+  <img src="../../assets/logo-small-dark.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            OptionTrading.AmoSave Documentation
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Algo Engine v1.0
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+    
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/kosurucs/OptionTrading.AmoSave" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    kosurucs/OptionTrading.AmoSave
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../getting-started/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Getting Started
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../strategies/" class="md-tabs__link">
+          
+  
+  
+  Strategies
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../parameters/" class="md-tabs__link">
+          
+  
+  
+  Configuration
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../examples/" class="md-tabs__link">
+          
+  
+  
+  Guides
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../" class="md-tabs__link">
+          
+  
+  
+  Architecture
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../api-reference/" class="md-tabs__link">
+          
+  
+  
+  Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="OptionTrading.AmoSave Documentation" class="md-nav__button md-logo" aria-label="OptionTrading.AmoSave Documentation" data-md-component="logo">
+      
+  <img src="../../assets/logo-small-dark.png" alt="logo">
+
+    </a>
+    OptionTrading.AmoSave Documentation
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/kosurucs/OptionTrading.AmoSave" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    kosurucs/OptionTrading.AmoSave
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting Started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Strategies
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Strategies
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../strategies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../strategies/singles/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Single-Leg Strategies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../strategies/straddles-strangles/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Straddles & Strangles
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../strategies/spreads/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vertical Spreads
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../strategies/butterflies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Butterflies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../strategies/iron-strategies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Iron Condors & Iron Butterflies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../strategies/condors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Condor Spreads
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../strategies/covered/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Covered & Collar Strategies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../strategies/calendars/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Calendar Spreads
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../strategies/diagonals/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Diagonal Spreads
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Configuration
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parameters/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Parameters
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../entry-signals/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Entry Signals
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../plugins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Plugins
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guides
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guides
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Examples
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../data/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Data Management
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../live-trading/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Live Trade-Plan Contracts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Architecture
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../LIVE_OPTIONS_ARCHITECTURE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Live Options Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../IMPLEMENTATION_VALIDATION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Implementation Validation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../DERIVATIVE_TRADING_AGENT_PLAN/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Derivative Trading Agent Plan
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../BACKTEST_IMPLEMENTATION_PLAN/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Backtest Implementation Plan
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../HISTORICAL_DATA_PAGE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Historical Data Page
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../HISTORICAL_DATA_CHANGES/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Historical Data Changes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ALGO_ENGINE_DESIGN/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Algo Engine Design
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Algo Engine v1.0
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Algo Engine v1.0
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#origin-hand-drawn-diagrams-2026-06-25" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Origin — Hand-Drawn Diagrams (2026-06-25)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Origin — Hand-Drawn Diagrams (2026-06-25)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#sketch-1-phase-2-core-loop" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sketch 1 — Phase 2 Core Loop
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#sketch-2-full-ai-engine-flow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sketch 2 — Full AI Engine Flow
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-changed-from-v01" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What Changed from v0.1
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1-design-goals" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Design Goals
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-full-flow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Full Flow
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-flow-diagrams-mermaid" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Flow Diagrams (Mermaid)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. Flow Diagrams (Mermaid)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#3a-high-level-guard-flow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3a. High-Level Guard Flow
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3b-full-9-stage-pipeline" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3b. Full 9-Stage Pipeline
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3c-phase-2-position-monitor-detail" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3c. Phase 2 — Position Monitor Detail
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-the-6-guards-detail" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. The 6 Guards — Detail
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-multi-timeframe-confluence-rules" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Multi-Timeframe Confluence Rules
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-signal-data-contract" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Signal Data Contract
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-ui-components-monitor-hub" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. UI Components — Monitor Hub
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-backend-file-map" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. Backend File Map
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="8. Backend File Map">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#exists" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Exists ✅
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#needs-building" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Needs Building ❌
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9-frontend-file-map" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. Frontend File Map
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="9. Frontend File Map">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#exists_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Exists ✅
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#needs-building_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Needs Building ❌
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#10-build-order-recommended" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10. Build Order (Recommended)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#11-key-constraints-non-negotiable" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11. Key Constraints (Non-Negotiable)
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ALGO_ENGINE_DESIGN_v0.1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Algo Engine v0.1
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../TAFM_DOCUMENTS_INDEX/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TAFM Documentation Index
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api-reference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API Reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#origin-hand-drawn-diagrams-2026-06-25" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Origin — Hand-Drawn Diagrams (2026-06-25)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Origin — Hand-Drawn Diagrams (2026-06-25)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#sketch-1-phase-2-core-loop" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sketch 1 — Phase 2 Core Loop
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#sketch-2-full-ai-engine-flow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sketch 2 — Full AI Engine Flow
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-changed-from-v01" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What Changed from v0.1
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1-design-goals" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Design Goals
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-full-flow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Full Flow
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-flow-diagrams-mermaid" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Flow Diagrams (Mermaid)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. Flow Diagrams (Mermaid)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#3a-high-level-guard-flow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3a. High-Level Guard Flow
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3b-full-9-stage-pipeline" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3b. Full 9-Stage Pipeline
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3c-phase-2-position-monitor-detail" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3c. Phase 2 — Position Monitor Detail
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-the-6-guards-detail" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. The 6 Guards — Detail
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-multi-timeframe-confluence-rules" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Multi-Timeframe Confluence Rules
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-signal-data-contract" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Signal Data Contract
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-ui-components-monitor-hub" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. UI Components — Monitor Hub
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-backend-file-map" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. Backend File Map
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="8. Backend File Map">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#exists" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Exists ✅
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#needs-building" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Needs Building ❌
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9-frontend-file-map" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. Frontend File Map
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="9. Frontend File Map">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#exists_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Exists ✅
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#needs-building_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Needs Building ❌
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#10-build-order-recommended" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10. Build Order (Recommended)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#11-key-constraints-non-negotiable" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11. Key Constraints (Non-Negotiable)
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="algo-engine-design-v10">Algo Engine Design — v1.0<a class="headerlink" href="#algo-engine-design-v10" title="Permanent link">&para;</a></h1>
+<blockquote>
+<p><strong>Version</strong>: 1.0<br />
+<strong>Supersedes</strong>: <code>ALGO_ENGINE_DESIGN_v0.1.md</code><br />
+<strong>Updated</strong>: 2026-06-25<br />
+<strong>Mode</strong>: Analysis-Only (no live orders placed)</p>
+</blockquote>
+<hr />
+<h2 id="origin-hand-drawn-diagrams-2026-06-25">Origin — Hand-Drawn Diagrams (2026-06-25)<a class="headerlink" href="#origin-hand-drawn-diagrams-2026-06-25" title="Permanent link">&para;</a></h2>
+<p>These two diagrams were the original design sketches that drove this document.</p>
+<h3 id="sketch-1-phase-2-core-loop">Sketch 1 — Phase 2 Core Loop<a class="headerlink" href="#sketch-1-phase-2-core-loop" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>Phase 2
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>  ┌─────────┐         ┌──────────────────┐    ET/STM    ┌──────────────────┐
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>  │ Monitor │ ◄─────► │ Get Trades        │ ──────────► │ Get Price        │
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>  └─────────┘    C    │ in Kite           │             │ Monitor          │
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>                      └──────────────────┘             └──────────────────┘
+</code></pre></div>
+<p><strong>Reading</strong>: The Monitor communicates bidirectionally with Kite to fetch open trades,
+then feeds those into a price monitor loop (ET/STM = Exit Trigger / Stop Monitor).</p>
+<hr />
+<h3 id="sketch-2-full-ai-engine-flow">Sketch 2 — Full AI Engine Flow<a class="headerlink" href="#sketch-2-full-ai-engine-flow" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>  AI Goal ──► Fire an event every 1-2 min
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>                        │
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>                        ▼
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>              ┌──────────────────┐
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>              │  Fetch           │
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>              │  Historical Data │
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>              └────────┬─────────┘
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>                       │
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>                       ▼
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>              ┌──────────────────┐
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>              │  Validate        │
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>              │  Conditions      │
+<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>              └────────┬─────────┘
+<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>                       │
+<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>              Entry Decisions
+<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>                       │
+<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>                       ▼
+<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>              ┌──────────────────┐
+<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>              │  Strategy/Score  │◄────────────────────────────┐
+<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>              └──────┬───────────┘                             │
+<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>                     │                                         │
+<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>          ┌──────────┴──────────┐                             │
+<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>          ▼                     ▼                             │
+<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>   ┌─────────────┐    ┌─────────────────┐                    │
+<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>   │  Monitor    │    │  algo +         │                    │
+<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>   │  (central)  │    │  Strategy       │                    │
+<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>   └──────┬──────┘    └───────┬─────────┘                    │
+<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>          │                   │                               │
+<a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a>          ▼                   ▼                               │
+<a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a>   Decide in:       ┌──────────────────┐                     │
+<a id="__codelineno-1-31" name="__codelineno-1-31" href="#__codelineno-1-31"></a>   - Trading        │  Entry Strategy  │                     │
+<a id="__codelineno-1-32" name="__codelineno-1-32" href="#__codelineno-1-32"></a>     Ability        └───────┬──────────┘                     │
+<a id="__codelineno-1-33" name="__codelineno-1-33" href="#__codelineno-1-33"></a>   - Study/                 │                                │
+<a id="__codelineno-1-34" name="__codelineno-1-34" href="#__codelineno-1-34"></a>     Analysis        Check USR/M Validation                  │
+<a id="__codelineno-1-35" name="__codelineno-1-35" href="#__codelineno-1-35"></a>   - Condition              │                                │
+<a id="__codelineno-1-36" name="__codelineno-1-36" href="#__codelineno-1-36"></a>          │           ┌─────┴──────┐                        │
+<a id="__codelineno-1-37" name="__codelineno-1-37" href="#__codelineno-1-37"></a>          │           │            │                         │
+<a id="__codelineno-1-38" name="__codelineno-1-38" href="#__codelineno-1-38"></a>          ▼        fail ▼        pass ▼                      │
+<a id="__codelineno-1-39" name="__codelineno-1-39" href="#__codelineno-1-39"></a>   Report:      Stop and      Execute via                    │
+<a id="__codelineno-1-40" name="__codelineno-1-40" href="#__codelineno-1-40"></a>   Best         Modify        API (Creds)                    │
+<a id="__codelineno-1-41" name="__codelineno-1-41" href="#__codelineno-1-41"></a>   Strategy ─────────────────────────────────────────────────┘
+<a id="__codelineno-1-42" name="__codelineno-1-42" href="#__codelineno-1-42"></a>   Best SL                       │
+<a id="__codelineno-1-43" name="__codelineno-1-43" href="#__codelineno-1-43"></a>   Entry                         ▼
+<a id="__codelineno-1-44" name="__codelineno-1-44" href="#__codelineno-1-44"></a>                              BLOCKED
+</code></pre></div>
+<p><strong>Reading</strong>: The AI fires every 1-2 min, fetches data, validates entry conditions,
+scores strategy, runs the monitor decision hub (trading ability + study + conditions),
+generates a best-strategy report, and any execution attempt is permanently blocked.</p>
+<hr />
+<h2 id="what-changed-from-v01">What Changed from v0.1<a class="headerlink" href="#what-changed-from-v01" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>v0.1</th>
+<th>v1.0</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Flow trigger</td>
+<td>Manual / scheduler tick</td>
+<td>Timer every 2 min + <strong>6 safety guards</strong></td>
+</tr>
+<tr>
+<td>Timeframe</td>
+<td>Single timeframe</td>
+<td><strong>Multi-timeframe: 1m + 15m + 1h + 1D</strong></td>
+</tr>
+<tr>
+<td>Session gate</td>
+<td>Not explicit</td>
+<td><strong>09:15–15:30 IST, Mon–Fri only</strong></td>
+</tr>
+<tr>
+<td>Kill-switch</td>
+<td>Listed as a checklist item</td>
+<td><strong>First check before any computation</strong></td>
+</tr>
+<tr>
+<td>Confidence gate</td>
+<td>Stage 4 checklist</td>
+<td><strong>Explicit gate node — logs WAIT with reason</strong></td>
+</tr>
+<tr>
+<td>R:R gate</td>
+<td>Stage 4 checklist</td>
+<td><strong>Explicit gate node — logs WAIT with reason</strong></td>
+</tr>
+<tr>
+<td>Execution</td>
+<td>Stage 5 wired to Kite</td>
+<td><strong>BLOCKED — analysis + recommendation only</strong></td>
+</tr>
+<tr>
+<td>UI output</td>
+<td>Signal feed cards</td>
+<td><strong>Chart markers + Decision Report Panel + Monitor Hub</strong></td>
+</tr>
+<tr>
+<td>Position monitor</td>
+<td>Stage 6 polling loop</td>
+<td><strong>Phase 2: Monitor ↔ Kite price stream</strong></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="1-design-goals">1. Design Goals<a class="headerlink" href="#1-design-goals" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Fire an analysis cycle every <strong>2 minutes</strong> during market hours</li>
+<li>Fetch only the <strong>last 200 candles</strong> (not full history) per cycle — avoids Kite rate limits</li>
+<li>Compute indicators across <strong>4 timeframes</strong> for confluence</li>
+<li>Score each scenario — only proceed when dominant scenario <strong>confidence ≥ 60%</strong></li>
+<li>Validate R:R — only surface setups where <strong>R:R ≥ 1:2</strong> (SL = 1.5×ATR, TP = 3×ATR)</li>
+<li>Push results to a <strong>signal ring buffer</strong> (max 200) readable by the UI</li>
+<li>Render signals as <strong>chart markers</strong> and a <strong>Decision Report Panel</strong></li>
+<li><strong>Never place orders</strong> — all signals are recommendations only (HTTP 403 on order endpoints)</li>
+</ol>
+<hr />
+<h2 id="2-full-flow">2. Full Flow<a class="headerlink" href="#2-full-flow" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>┌─────────────────────────────────────────────────────────────────────────────┐
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>│                        ALGO ENGINE v1.0 — FULL PIPELINE                     │
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>│                                                                             │
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>│  ┌──────────────┐                                                           │
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>│  │ Timer        │  fires every 2 min                                        │
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>│  │ (APScheduler)│                                                           │
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>│  └──────┬───────┘                                                           │
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>│         │                                                                   │
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>│  GUARD 1 ── Market Hours?  09:15–15:30 IST, Mon–Fri                        │
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>│         │   NO  →  skip cycle, reschedule                                   │
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>│         │   YES ↓                                                           │
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>│                                                                             │
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>│  GUARD 2 ── Kill-Switch Active?  (in-process flag | Redis | flag file)      │
+<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>│         │   YES →  STOP, log alert                                          │
+<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>│         │   NO  ↓                                                           │
+<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>│                                                                             │
+<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>│  STAGE 1 ── Data Ingestion                                                  │
+<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>│         │   lookup_instrument_token(exchange, symbol)                       │
+<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>│         │   get_ohlcv_df(token, symbol, interval, last=200)                 │
+<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>│         │   → 4 calls: 1m · 15m · 1h · 1D                                  │
+<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>│         ↓                                                                   │
+<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a>│  STAGE 2 ── Indicator Computation                                           │
+<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a>│         │   compute_indicators(df_1m)  + compute_indicators(df_1h)         │
+<a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a>│         │   EMA20 · EMA50 · EMA200 · RSI · MACD · ATR · BB · Stochastic    │
+<a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a>│         │   → per-candle arrays for chart overlay                           │
+<a id="__codelineno-2-26" name="__codelineno-2-26" href="#__codelineno-2-26"></a>│         ↓                                                                   │
+<a id="__codelineno-2-27" name="__codelineno-2-27" href="#__codelineno-2-27"></a>│  STAGE 3 ── Multi-Timeframe Confluence                                      │
+<a id="__codelineno-2-28" name="__codelineno-2-28" href="#__codelineno-2-28"></a>│         │   score each timeframe trend (BULLISH / BEARISH / NEUTRAL)       │
+<a id="__codelineno-2-29" name="__codelineno-2-29" href="#__codelineno-2-29"></a>│         │   confluence_score = count of aligned timeframes / 4              │
+<a id="__codelineno-2-30" name="__codelineno-2-30" href="#__codelineno-2-30"></a>│         │   (e.g. 3/4 aligned = 75% confluence)                             │
+<a id="__codelineno-2-31" name="__codelineno-2-31" href="#__codelineno-2-31"></a>│         ↓                                                                   │
+<a id="__codelineno-2-32" name="__codelineno-2-32" href="#__codelineno-2-32"></a>│  STAGE 4 ── Scenario Engine                                                 │
+<a id="__codelineno-2-33" name="__codelineno-2-33" href="#__codelineno-2-33"></a>│         │   ScenarioEngine.score_scenarios(indicators)                      │
+<a id="__codelineno-2-34" name="__codelineno-2-34" href="#__codelineno-2-34"></a>│         │   → dominant_scenario, confidence (0–100%)                       │
+<a id="__codelineno-2-35" name="__codelineno-2-35" href="#__codelineno-2-35"></a>│         │                                                                   │
+<a id="__codelineno-2-36" name="__codelineno-2-36" href="#__codelineno-2-36"></a>│  GUARD 3 ── Confidence ≥ 60%?                                               │
+<a id="__codelineno-2-37" name="__codelineno-2-37" href="#__codelineno-2-37"></a>│         │   NO  →  Log WAIT (reason: low confidence)                        │
+<a id="__codelineno-2-38" name="__codelineno-2-38" href="#__codelineno-2-38"></a>│         │   YES ↓                                                           │
+<a id="__codelineno-2-39" name="__codelineno-2-39" href="#__codelineno-2-39"></a>│                                                                             │
+<a id="__codelineno-2-40" name="__codelineno-2-40" href="#__codelineno-2-40"></a>│  STAGE 5 ── Strategy Evaluation                                             │
+<a id="__codelineno-2-41" name="__codelineno-2-41" href="#__codelineno-2-41"></a>│         │   evaluate_all(symbol, indicators, scenario, confidence)          │
+<a id="__codelineno-2-42" name="__codelineno-2-42" href="#__codelineno-2-42"></a>│         │   → list[AlgoSignal]  (each has action, entry, SL, TP, score)    │
+<a id="__codelineno-2-43" name="__codelineno-2-43" href="#__codelineno-2-43"></a>│         ↓                                                                   │
+<a id="__codelineno-2-44" name="__codelineno-2-44" href="#__codelineno-2-44"></a>│  STAGE 6 ── R:R Validation                                                  │
+<a id="__codelineno-2-45" name="__codelineno-2-45" href="#__codelineno-2-45"></a>│         │   SL  = entry_price − 1.5 × ATR                                  │
+<a id="__codelineno-2-46" name="__codelineno-2-46" href="#__codelineno-2-46"></a>│         │   TP  = entry_price + 3.0 × ATR                                  │
+<a id="__codelineno-2-47" name="__codelineno-2-47" href="#__codelineno-2-47"></a>│         │   R:R = (TP − entry) / (entry − SL)                              │
+<a id="__codelineno-2-48" name="__codelineno-2-48" href="#__codelineno-2-48"></a>│                                                                             │
+<a id="__codelineno-2-49" name="__codelineno-2-49" href="#__codelineno-2-49"></a>│  GUARD 4 ── R:R ≥ 1:2?                                                      │
+<a id="__codelineno-2-50" name="__codelineno-2-50" href="#__codelineno-2-50"></a>│         │   NO  →  Log WAIT (reason: poor R:R)                              │
+<a id="__codelineno-2-51" name="__codelineno-2-51" href="#__codelineno-2-51"></a>│         │   YES ↓                                                           │
+<a id="__codelineno-2-52" name="__codelineno-2-52" href="#__codelineno-2-52"></a>│                                                                             │
+<a id="__codelineno-2-53" name="__codelineno-2-53" href="#__codelineno-2-53"></a>│  GUARD 5 ── Daily Loss Limit OK?  (max 2% of opening capital)               │
+<a id="__codelineno-2-54" name="__codelineno-2-54" href="#__codelineno-2-54"></a>│         │   NO  →  STOP, activate kill-switch                               │
+<a id="__codelineno-2-55" name="__codelineno-2-55" href="#__codelineno-2-55"></a>│         │   YES ↓                                                           │
+<a id="__codelineno-2-56" name="__codelineno-2-56" href="#__codelineno-2-56"></a>│                                                                             │
+<a id="__codelineno-2-57" name="__codelineno-2-57" href="#__codelineno-2-57"></a>│  GUARD 6 ── Position Size OK?  (max 5% of capital per trade)                │
+<a id="__codelineno-2-58" name="__codelineno-2-58" href="#__codelineno-2-58"></a>│         │   NO  →  Log WAIT (reason: sizing breach)                         │
+<a id="__codelineno-2-59" name="__codelineno-2-59" href="#__codelineno-2-59"></a>│         │   YES ↓                                                           │
+<a id="__codelineno-2-60" name="__codelineno-2-60" href="#__codelineno-2-60"></a>│                                                                             │
+<a id="__codelineno-2-61" name="__codelineno-2-61" href="#__codelineno-2-61"></a>│  STAGE 7 ── Build Recommendation                                            │
+<a id="__codelineno-2-62" name="__codelineno-2-62" href="#__codelineno-2-62"></a>│         │   AlgoSignal {                                                    │
+<a id="__codelineno-2-63" name="__codelineno-2-63" href="#__codelineno-2-63"></a>│         │     action      : BUY | SELL | WAIT                              │
+<a id="__codelineno-2-64" name="__codelineno-2-64" href="#__codelineno-2-64"></a>│         │     symbol      : str                                             │
+<a id="__codelineno-2-65" name="__codelineno-2-65" href="#__codelineno-2-65"></a>│         │     entry_price : float                                           │
+<a id="__codelineno-2-66" name="__codelineno-2-66" href="#__codelineno-2-66"></a>│         │     suggested_sl: float                                           │
+<a id="__codelineno-2-67" name="__codelineno-2-67" href="#__codelineno-2-67"></a>│         │     suggested_tp: float                                           │
+<a id="__codelineno-2-68" name="__codelineno-2-68" href="#__codelineno-2-68"></a>│         │     rr_ratio    : float                                           │
+<a id="__codelineno-2-69" name="__codelineno-2-69" href="#__codelineno-2-69"></a>│         │     confidence  : float                                           │
+<a id="__codelineno-2-70" name="__codelineno-2-70" href="#__codelineno-2-70"></a>│         │     scenario    : str                                             │
+<a id="__codelineno-2-71" name="__codelineno-2-71" href="#__codelineno-2-71"></a>│         │     timeframes  : list[str]                                       │
+<a id="__codelineno-2-72" name="__codelineno-2-72" href="#__codelineno-2-72"></a>│         │     reason      : str                                             │
+<a id="__codelineno-2-73" name="__codelineno-2-73" href="#__codelineno-2-73"></a>│         │     timestamp   : ISO-8601 IST                                    │
+<a id="__codelineno-2-74" name="__codelineno-2-74" href="#__codelineno-2-74"></a>│         │   }                                                               │
+<a id="__codelineno-2-75" name="__codelineno-2-75" href="#__codelineno-2-75"></a>│         ↓                                                                   │
+<a id="__codelineno-2-76" name="__codelineno-2-76" href="#__codelineno-2-76"></a>│  STAGE 8 ── Push to Ring Buffer                                             │
+<a id="__codelineno-2-77" name="__codelineno-2-77" href="#__codelineno-2-77"></a>│         │   state.signals = [new, ...old][:200]                             │
+<a id="__codelineno-2-78" name="__codelineno-2-78" href="#__codelineno-2-78"></a>│         │   db_logger.log_signal(signal)   ← TimescaleDB                   │
+<a id="__codelineno-2-79" name="__codelineno-2-79" href="#__codelineno-2-79"></a>│         ↓                                                                   │
+<a id="__codelineno-2-80" name="__codelineno-2-80" href="#__codelineno-2-80"></a>│  STAGE 9 ── UI Output (Monitor Hub)                                         │
+<a id="__codelineno-2-81" name="__codelineno-2-81" href="#__codelineno-2-81"></a>│         │                                                                   │
+<a id="__codelineno-2-82" name="__codelineno-2-82" href="#__codelineno-2-82"></a>│         ├──► Chart Markers                                                  │
+<a id="__codelineno-2-83" name="__codelineno-2-83" href="#__codelineno-2-83"></a>│         │    BUY  → green ↑ arrow (belowBar)                               │
+<a id="__codelineno-2-84" name="__codelineno-2-84" href="#__codelineno-2-84"></a>│         │    SELL → red   ↓ arrow (aboveBar)                               │
+<a id="__codelineno-2-85" name="__codelineno-2-85" href="#__codelineno-2-85"></a>│         │    SP   → orange ■ square (inBar)                                 │
+<a id="__codelineno-2-86" name="__codelineno-2-86" href="#__codelineno-2-86"></a>│         │                                                                   │
+<a id="__codelineno-2-87" name="__codelineno-2-87" href="#__codelineno-2-87"></a>│         ├──► Decision Report Panel                                          │
+<a id="__codelineno-2-88" name="__codelineno-2-88" href="#__codelineno-2-88"></a>│         │    Best strategy · SL · TP · Confidence · Scenario               │
+<a id="__codelineno-2-89" name="__codelineno-2-89" href="#__codelineno-2-89"></a>│         │                                                                   │
+<a id="__codelineno-2-90" name="__codelineno-2-90" href="#__codelineno-2-90"></a>│         └──► BLOCKED  (analysis-only, HTTP 403 on all order endpoints)     │
+<a id="__codelineno-2-91" name="__codelineno-2-91" href="#__codelineno-2-91"></a>│                                                                             │
+<a id="__codelineno-2-92" name="__codelineno-2-92" href="#__codelineno-2-92"></a>│  ─ ─ ─ ─ ─ ─ ─ ─ ─  PHASE 2: POSITION MONITOR  ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─   │
+<a id="__codelineno-2-93" name="__codelineno-2-93" href="#__codelineno-2-93"></a>│                                                                             │
+<a id="__codelineno-2-94" name="__codelineno-2-94" href="#__codelineno-2-94"></a>│  Monitor Hub  ↔  Get Trades (Kite)  →  Get Price Monitor                   │
+<a id="__codelineno-2-95" name="__codelineno-2-95" href="#__codelineno-2-95"></a>│       poll every 30 s → ExitMonitor.should_exit() → update UI              │
+<a id="__codelineno-2-96" name="__codelineno-2-96" href="#__codelineno-2-96"></a>│                                                                             │
+<a id="__codelineno-2-97" name="__codelineno-2-97" href="#__codelineno-2-97"></a>└─────────────────────────────────────────────────────────────────────────────┘
+</code></pre></div>
+<hr />
+<h2 id="3-flow-diagrams-mermaid">3. Flow Diagrams (Mermaid)<a class="headerlink" href="#3-flow-diagrams-mermaid" title="Permanent link">&para;</a></h2>
+<h3 id="3a-high-level-guard-flow">3a. High-Level Guard Flow<a class="headerlink" href="#3a-high-level-guard-flow" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>flowchart TD
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>    A([Timer\nEvery 2 min]) --&gt; B{Market Hours?\n09:15 – 15:30 IST\nMon–Fri}
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>    B -- ❌ Off Hours --&gt; A
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>    B -- ✅ Open --&gt; C{Kill-Switch\nActive?}
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>    C -- ❌ Triggered --&gt; STOP([STOP\nLog &amp; Alert])
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>    C -- ✅ Clear --&gt; D[Fetch Last 200 Candles\nKite NSE / NFO]
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>    D --&gt; E[Compute Indicators\nEMA20 · EMA50 · RSI\nMACD · ATR · BB]
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>
+<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>    E --&gt; F[Multi-Timeframe\nConfluence Check\n1m + 15m + 1h + 1D]
+<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>
+<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>    F --&gt; G[Scenario Engine\nDominant Scenario\n+ Confidence Score]
+<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>
+<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>    G --&gt; H{Confidence\n≥ 60%?}
+<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>    H -- ❌ Weak --&gt; WAIT([Log: WAIT\nReason: Low Confidence])
+<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>    H -- ✅ Strong --&gt; I[Algo + Strategy\nSL = Entry − 1.5 × ATR\nTP = Entry + 3 × ATR]
+<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>
+<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>    I --&gt; J{R:R Ratio\n≥ 1:2?}
+<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a>    J -- ❌ Poor --&gt; WAIT2([Log: WAIT\nReason: Poor R:R])
+<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a>    J -- ✅ Valid --&gt; K[Build Recommendation\nAction · SL · TP · Confidence\nScenario · Timeframe]
+<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a>
+<a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a>    K --&gt; L[Push to Signals\nRing Buffer\nmax 200]
+<a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a>
+<a id="__codelineno-3-24" name="__codelineno-3-24" href="#__codelineno-3-24"></a>    L --&gt; M[Monitor Hub]
+<a id="__codelineno-3-25" name="__codelineno-3-25" href="#__codelineno-3-25"></a>    M --&gt; N[Chart Markers\nBUY ↑ / SELL ↓ / SP ■]
+<a id="__codelineno-3-26" name="__codelineno-3-26" href="#__codelineno-3-26"></a>    M --&gt; O[Decision Report Panel\nBest Strategy · SL · Entry]
+<a id="__codelineno-3-27" name="__codelineno-3-27" href="#__codelineno-3-27"></a>    M --&gt; P[Phase 2: Get Trades\nfrom Kite Monitor]
+<a id="__codelineno-3-28" name="__codelineno-3-28" href="#__codelineno-3-28"></a>
+<a id="__codelineno-3-29" name="__codelineno-3-29" href="#__codelineno-3-29"></a>    P --&gt; Q[Get Price Monitor\nTrack Open Positions]
+<a id="__codelineno-3-30" name="__codelineno-3-30" href="#__codelineno-3-30"></a>    Q --&gt; M
+<a id="__codelineno-3-31" name="__codelineno-3-31" href="#__codelineno-3-31"></a>
+<a id="__codelineno-3-32" name="__codelineno-3-32" href="#__codelineno-3-32"></a>    N &amp; O --&gt; R([BLOCKED\nAnalysis Only\nNo Orders Placed])
+<a id="__codelineno-3-33" name="__codelineno-3-33" href="#__codelineno-3-33"></a>
+<a id="__codelineno-3-34" name="__codelineno-3-34" href="#__codelineno-3-34"></a>    style STOP fill:#ef4444,color:#fff
+<a id="__codelineno-3-35" name="__codelineno-3-35" href="#__codelineno-3-35"></a>    style WAIT fill:#64748b,color:#fff
+<a id="__codelineno-3-36" name="__codelineno-3-36" href="#__codelineno-3-36"></a>    style WAIT2 fill:#64748b,color:#fff
+<a id="__codelineno-3-37" name="__codelineno-3-37" href="#__codelineno-3-37"></a>    style R fill:#1e293b,color:#94a3b8,stroke:#475569
+</code></pre></div>
+<hr />
+<h3 id="3b-full-9-stage-pipeline">3b. Full 9-Stage Pipeline<a class="headerlink" href="#3b-full-9-stage-pipeline" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>flowchart TD
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>    T([APScheduler\nTick every 2 min])
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>    T --&gt; G1{GUARD 1\nMarket Hours?\n09:15–15:30 IST\nMon–Fri}
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>    G1 -- No --&gt; T
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>    G1 -- Yes --&gt; G2{GUARD 2\nKill-Switch?}
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>    G2 -- Active --&gt; KS([STOP\nLog Alert])
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>    G2 -- Clear --&gt; S1
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>
+<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>    subgraph S1 [Stage 1 · Data Ingestion]
+<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>        D1[lookup_instrument_token\nexchange · symbol]
+<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>        D2[get_ohlcv_df\nlast 200 candles\n× 4 timeframes]
+<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>        D1 --&gt; D2
+<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>    end
+<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>
+<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a>    S1 --&gt; S2
+<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a>
+<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a>    subgraph S2 [Stage 2 · Indicator Computation]
+<a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a>        I1[compute_indicators\nEMA20/50/200\nRSI · MACD · ATR · BB · Stoch]
+<a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a>        I2[per-candle arrays\nfor chart overlay]
+<a id="__codelineno-4-21" name="__codelineno-4-21" href="#__codelineno-4-21"></a>        I1 --&gt; I2
+<a id="__codelineno-4-22" name="__codelineno-4-22" href="#__codelineno-4-22"></a>    end
+<a id="__codelineno-4-23" name="__codelineno-4-23" href="#__codelineno-4-23"></a>
+<a id="__codelineno-4-24" name="__codelineno-4-24" href="#__codelineno-4-24"></a>    S2 --&gt; S3
+<a id="__codelineno-4-25" name="__codelineno-4-25" href="#__codelineno-4-25"></a>
+<a id="__codelineno-4-26" name="__codelineno-4-26" href="#__codelineno-4-26"></a>    subgraph S3 [Stage 3 · Multi-Timeframe Confluence]
+<a id="__codelineno-4-27" name="__codelineno-4-27" href="#__codelineno-4-27"></a>        MT1[Score each TF\n1m · 15m · 1h · 1D]
+<a id="__codelineno-4-28" name="__codelineno-4-28" href="#__codelineno-4-28"></a>        MT2[confluence_score\n= aligned / 4]
+<a id="__codelineno-4-29" name="__codelineno-4-29" href="#__codelineno-4-29"></a>        MT1 --&gt; MT2
+<a id="__codelineno-4-30" name="__codelineno-4-30" href="#__codelineno-4-30"></a>    end
+<a id="__codelineno-4-31" name="__codelineno-4-31" href="#__codelineno-4-31"></a>
+<a id="__codelineno-4-32" name="__codelineno-4-32" href="#__codelineno-4-32"></a>    S3 --&gt; S4
+<a id="__codelineno-4-33" name="__codelineno-4-33" href="#__codelineno-4-33"></a>
+<a id="__codelineno-4-34" name="__codelineno-4-34" href="#__codelineno-4-34"></a>    subgraph S4 [Stage 4 · Scenario Engine]
+<a id="__codelineno-4-35" name="__codelineno-4-35" href="#__codelineno-4-35"></a>        SC1[ScenarioEngine\n.score_scenarios]
+<a id="__codelineno-4-36" name="__codelineno-4-36" href="#__codelineno-4-36"></a>        SC2[dominant_scenario\n+ confidence %]
+<a id="__codelineno-4-37" name="__codelineno-4-37" href="#__codelineno-4-37"></a>        SC1 --&gt; SC2
+<a id="__codelineno-4-38" name="__codelineno-4-38" href="#__codelineno-4-38"></a>    end
+<a id="__codelineno-4-39" name="__codelineno-4-39" href="#__codelineno-4-39"></a>
+<a id="__codelineno-4-40" name="__codelineno-4-40" href="#__codelineno-4-40"></a>    S4 --&gt; G3{GUARD 3\nConfidence ≥ 60%?}
+<a id="__codelineno-4-41" name="__codelineno-4-41" href="#__codelineno-4-41"></a>    G3 -- No --&gt; W1([WAIT\nLow Confidence])
+<a id="__codelineno-4-42" name="__codelineno-4-42" href="#__codelineno-4-42"></a>    G3 -- Yes --&gt; S5
+<a id="__codelineno-4-43" name="__codelineno-4-43" href="#__codelineno-4-43"></a>
+<a id="__codelineno-4-44" name="__codelineno-4-44" href="#__codelineno-4-44"></a>    subgraph S5 [Stage 5 · Strategy Evaluation]
+<a id="__codelineno-4-45" name="__codelineno-4-45" href="#__codelineno-4-45"></a>        ST1[evaluate_all\nsymbol · indicators\nscenario · confidence]
+<a id="__codelineno-4-46" name="__codelineno-4-46" href="#__codelineno-4-46"></a>        ST2[AlgoSignal list\naction · entry · SL · TP · score]
+<a id="__codelineno-4-47" name="__codelineno-4-47" href="#__codelineno-4-47"></a>        ST1 --&gt; ST2
+<a id="__codelineno-4-48" name="__codelineno-4-48" href="#__codelineno-4-48"></a>    end
+<a id="__codelineno-4-49" name="__codelineno-4-49" href="#__codelineno-4-49"></a>
+<a id="__codelineno-4-50" name="__codelineno-4-50" href="#__codelineno-4-50"></a>    S5 --&gt; S6
+<a id="__codelineno-4-51" name="__codelineno-4-51" href="#__codelineno-4-51"></a>
+<a id="__codelineno-4-52" name="__codelineno-4-52" href="#__codelineno-4-52"></a>    subgraph S6 [Stage 6 · R:R Validation]
+<a id="__codelineno-4-53" name="__codelineno-4-53" href="#__codelineno-4-53"></a>        RR1[&quot;SL = entry − 1.5 × ATR\nTP = entry + 3.0 × ATR\nR:R = TP−entry / entry−SL&quot;]
+<a id="__codelineno-4-54" name="__codelineno-4-54" href="#__codelineno-4-54"></a>    end
+<a id="__codelineno-4-55" name="__codelineno-4-55" href="#__codelineno-4-55"></a>
+<a id="__codelineno-4-56" name="__codelineno-4-56" href="#__codelineno-4-56"></a>    S6 --&gt; G4{GUARD 4\nR:R ≥ 1:2?}
+<a id="__codelineno-4-57" name="__codelineno-4-57" href="#__codelineno-4-57"></a>    G4 -- No --&gt; W2([WAIT\nPoor R:R])
+<a id="__codelineno-4-58" name="__codelineno-4-58" href="#__codelineno-4-58"></a>    G4 -- Yes --&gt; G5{GUARD 5\nDaily Loss OK?\n&lt; 2% capital}
+<a id="__codelineno-4-59" name="__codelineno-4-59" href="#__codelineno-4-59"></a>    G5 -- No --&gt; KS2([STOP + Kill-Switch])
+<a id="__codelineno-4-60" name="__codelineno-4-60" href="#__codelineno-4-60"></a>    G5 -- Yes --&gt; G6{GUARD 6\nPosition Size OK?\n≤ 5% capital}
+<a id="__codelineno-4-61" name="__codelineno-4-61" href="#__codelineno-4-61"></a>    G6 -- No --&gt; W3([WAIT\nSizing Breach])
+<a id="__codelineno-4-62" name="__codelineno-4-62" href="#__codelineno-4-62"></a>    G6 -- Yes --&gt; S7
+<a id="__codelineno-4-63" name="__codelineno-4-63" href="#__codelineno-4-63"></a>
+<a id="__codelineno-4-64" name="__codelineno-4-64" href="#__codelineno-4-64"></a>    subgraph S7 [Stage 7 · Build Recommendation]
+<a id="__codelineno-4-65" name="__codelineno-4-65" href="#__codelineno-4-65"></a>        R1[AlgoSignal\naction · entry · SL · TP\nrr_ratio · confidence\nscenario · timeframes\nreason · timestamp IST]
+<a id="__codelineno-4-66" name="__codelineno-4-66" href="#__codelineno-4-66"></a>    end
+<a id="__codelineno-4-67" name="__codelineno-4-67" href="#__codelineno-4-67"></a>
+<a id="__codelineno-4-68" name="__codelineno-4-68" href="#__codelineno-4-68"></a>    S7 --&gt; S8
+<a id="__codelineno-4-69" name="__codelineno-4-69" href="#__codelineno-4-69"></a>
+<a id="__codelineno-4-70" name="__codelineno-4-70" href="#__codelineno-4-70"></a>    subgraph S8 [Stage 8 · Ring Buffer + DB Log]
+<a id="__codelineno-4-71" name="__codelineno-4-71" href="#__codelineno-4-71"></a>        RB1[state.signals prepend\nmax 200]
+<a id="__codelineno-4-72" name="__codelineno-4-72" href="#__codelineno-4-72"></a>        RB2[db_logger.log_signal\nTimescaleDB]
+<a id="__codelineno-4-73" name="__codelineno-4-73" href="#__codelineno-4-73"></a>        RB1 --&gt; RB2
+<a id="__codelineno-4-74" name="__codelineno-4-74" href="#__codelineno-4-74"></a>    end
+<a id="__codelineno-4-75" name="__codelineno-4-75" href="#__codelineno-4-75"></a>
+<a id="__codelineno-4-76" name="__codelineno-4-76" href="#__codelineno-4-76"></a>    S8 --&gt; S9
+<a id="__codelineno-4-77" name="__codelineno-4-77" href="#__codelineno-4-77"></a>
+<a id="__codelineno-4-78" name="__codelineno-4-78" href="#__codelineno-4-78"></a>    subgraph S9 [Stage 9 · UI Output — Monitor Hub]
+<a id="__codelineno-4-79" name="__codelineno-4-79" href="#__codelineno-4-79"></a>        UI1[Chart Markers\nBUY ↑ · SELL ↓ · SP ■]
+<a id="__codelineno-4-80" name="__codelineno-4-80" href="#__codelineno-4-80"></a>        UI2[Decision Report Panel\nbest strategy · SL · TP · confidence]
+<a id="__codelineno-4-81" name="__codelineno-4-81" href="#__codelineno-4-81"></a>        UI3[BLOCKED\nHTTP 403\nAnalysis-Only]
+<a id="__codelineno-4-82" name="__codelineno-4-82" href="#__codelineno-4-82"></a>        UI1 --&gt; UI3
+<a id="__codelineno-4-83" name="__codelineno-4-83" href="#__codelineno-4-83"></a>        UI2 --&gt; UI3
+<a id="__codelineno-4-84" name="__codelineno-4-84" href="#__codelineno-4-84"></a>    end
+<a id="__codelineno-4-85" name="__codelineno-4-85" href="#__codelineno-4-85"></a>
+<a id="__codelineno-4-86" name="__codelineno-4-86" href="#__codelineno-4-86"></a>    S9 --&gt; P2
+<a id="__codelineno-4-87" name="__codelineno-4-87" href="#__codelineno-4-87"></a>
+<a id="__codelineno-4-88" name="__codelineno-4-88" href="#__codelineno-4-88"></a>    subgraph P2 [Phase 2 · Position Monitor]
+<a id="__codelineno-4-89" name="__codelineno-4-89" href="#__codelineno-4-89"></a>        PM1[Monitor Hub]
+<a id="__codelineno-4-90" name="__codelineno-4-90" href="#__codelineno-4-90"></a>        PM2[Get Trades · Kite]
+<a id="__codelineno-4-91" name="__codelineno-4-91" href="#__codelineno-4-91"></a>        PM3[Get Price Monitor\npoll every 30s]
+<a id="__codelineno-4-92" name="__codelineno-4-92" href="#__codelineno-4-92"></a>        PM4[ExitMonitor\n.should_exit]
+<a id="__codelineno-4-93" name="__codelineno-4-93" href="#__codelineno-4-93"></a>        PM1 &lt;--&gt; PM2
+<a id="__codelineno-4-94" name="__codelineno-4-94" href="#__codelineno-4-94"></a>        PM2 --&gt; PM3
+<a id="__codelineno-4-95" name="__codelineno-4-95" href="#__codelineno-4-95"></a>        PM3 --&gt; PM4
+<a id="__codelineno-4-96" name="__codelineno-4-96" href="#__codelineno-4-96"></a>        PM4 --&gt; PM1
+<a id="__codelineno-4-97" name="__codelineno-4-97" href="#__codelineno-4-97"></a>    end
+</code></pre></div>
+<hr />
+<h3 id="3c-phase-2-position-monitor-detail">3c. Phase 2 — Position Monitor Detail<a class="headerlink" href="#3c-phase-2-position-monitor-detail" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>flowchart LR
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>    A([Monitor Hub]) &lt;--&gt;|C| B[Get Trades\nin Kite]
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>    B --&gt;|ET / STM| C[Get Price\nMonitor]
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>    C --&gt; D{ExitMonitor\n.should_exit?}
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>    D -- No --&gt; C
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>    D -- Yes --&gt; E[Log Exit Signal\nReason + Price]
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>    E --&gt; A
+</code></pre></div>
+<hr />
+<h2 id="4-the-6-guards-detail">4. The 6 Guards — Detail<a class="headerlink" href="#4-the-6-guards-detail" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Guard</th>
+<th>Condition</th>
+<th>On Fail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>G1</strong> Market Hours</td>
+<td>09:15–15:30 IST, Mon–Fri</td>
+<td>Skip cycle silently</td>
+</tr>
+<tr>
+<td><strong>G2</strong> Kill-Switch</td>
+<td>in-process flag <code>OR</code> Redis key <code>OR</code> flag file</td>
+<td>Stop engine, log alert</td>
+</tr>
+<tr>
+<td><strong>G3</strong> Confidence</td>
+<td><code>dominant_scenario.confidence ≥ 60%</code></td>
+<td>Log WAIT + reason</td>
+</tr>
+<tr>
+<td><strong>G4</strong> R:R Ratio</td>
+<td><code>(TP − entry) / (entry − SL) ≥ 2.0</code></td>
+<td>Log WAIT + reason</td>
+</tr>
+<tr>
+<td><strong>G5</strong> Daily Loss</td>
+<td>Current day P&amp;L loss <code>&lt; 2%</code> of opening capital</td>
+<td>Stop + activate kill-switch</td>
+</tr>
+<tr>
+<td><strong>G6</strong> Position Size</td>
+<td><code>qty × entry_price ≤ 5%</code> of capital</td>
+<td>Log WAIT + reason</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="5-multi-timeframe-confluence-rules">5. Multi-Timeframe Confluence Rules<a class="headerlink" href="#5-multi-timeframe-confluence-rules" title="Permanent link">&para;</a></h2>
+<p>All 4 timeframes are scored independently. A signal is only valid when ≥ 3 of 4 agree.</p>
+<table>
+<thead>
+<tr>
+<th>Timeframe</th>
+<th>Role</th>
+<th>Data window</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>1m</code></td>
+<td>Entry timing (noise filter)</td>
+<td>Last 200 candles</td>
+</tr>
+<tr>
+<td><code>15m</code></td>
+<td>Intraday trend</td>
+<td>Last 200 candles</td>
+</tr>
+<tr>
+<td><code>1h</code></td>
+<td>Session structure</td>
+<td>Last 200 candles</td>
+</tr>
+<tr>
+<td><code>1D</code></td>
+<td>Macro trend / bias</td>
+<td>Last 200 candles</td>
+</tr>
+</tbody>
+</table>
+<p>Confluence score = <code>aligned_count / 4</code>.<br />
+Gate: confluence_score <code>≥ 0.75</code> (3 of 4 timeframes aligned).</p>
+<hr />
+<h2 id="6-signal-data-contract">6. Signal Data Contract<a class="headerlink" href="#6-signal-data-contract" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="p">{</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="w">  </span><span class="nt">&quot;id&quot;</span><span class="p">:</span><span class="w">           </span><span class="s2">&quot;uuid-v4&quot;</span><span class="p">,</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">  </span><span class="nt">&quot;symbol&quot;</span><span class="p">:</span><span class="w">       </span><span class="s2">&quot;RELIANCE&quot;</span><span class="p">,</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">  </span><span class="nt">&quot;exchange&quot;</span><span class="p">:</span><span class="w">     </span><span class="s2">&quot;NSE&quot;</span><span class="p">,</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="w">  </span><span class="nt">&quot;action&quot;</span><span class="p">:</span><span class="w">       </span><span class="s2">&quot;BUY&quot;</span><span class="p">,</span>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="w">  </span><span class="nt">&quot;entry_price&quot;</span><span class="p">:</span><span class="w">  </span><span class="mf">2850.50</span><span class="p">,</span>
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="w">  </span><span class="nt">&quot;suggested_sl&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">2820.25</span><span class="p">,</span>
+<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="w">  </span><span class="nt">&quot;suggested_tp&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">2911.00</span><span class="p">,</span>
+<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="w">  </span><span class="nt">&quot;rr_ratio&quot;</span><span class="p">:</span><span class="w">     </span><span class="mf">2.03</span><span class="p">,</span>
+<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="w">  </span><span class="nt">&quot;confidence&quot;</span><span class="p">:</span><span class="w">   </span><span class="mf">72.5</span><span class="p">,</span>
+<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="w">  </span><span class="nt">&quot;scenario&quot;</span><span class="p">:</span><span class="w">     </span><span class="s2">&quot;BREAKOUT&quot;</span><span class="p">,</span>
+<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="w">  </span><span class="nt">&quot;timeframes&quot;</span><span class="p">:</span><span class="w">   </span><span class="p">[</span><span class="s2">&quot;15m&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;1h&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;1D&quot;</span><span class="p">],</span>
+<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="w">  </span><span class="nt">&quot;confluence&quot;</span><span class="p">:</span><span class="w">   </span><span class="mf">0.75</span><span class="p">,</span>
+<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a><span class="w">  </span><span class="nt">&quot;reason&quot;</span><span class="p">:</span><span class="w">       </span><span class="s2">&quot;EMA20 cross above EMA50, RSI 58, MACD bullish&quot;</span><span class="p">,</span>
+<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a><span class="w">  </span><span class="nt">&quot;checklist&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a><span class="w">    </span><span class="nt">&quot;market_hours&quot;</span><span class="p">:</span><span class="w">         </span><span class="kc">true</span><span class="p">,</span>
+<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a><span class="w">    </span><span class="nt">&quot;kill_switch_off&quot;</span><span class="p">:</span><span class="w">      </span><span class="kc">true</span><span class="p">,</span>
+<a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a><span class="w">    </span><span class="nt">&quot;confidence_ok&quot;</span><span class="p">:</span><span class="w">        </span><span class="kc">true</span><span class="p">,</span>
+<a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a><span class="w">    </span><span class="nt">&quot;rr_ok&quot;</span><span class="p">:</span><span class="w">                </span><span class="kc">true</span><span class="p">,</span>
+<a id="__codelineno-6-20" name="__codelineno-6-20" href="#__codelineno-6-20"></a><span class="w">    </span><span class="nt">&quot;daily_loss_ok&quot;</span><span class="p">:</span><span class="w">        </span><span class="kc">true</span><span class="p">,</span>
+<a id="__codelineno-6-21" name="__codelineno-6-21" href="#__codelineno-6-21"></a><span class="w">    </span><span class="nt">&quot;position_size_ok&quot;</span><span class="p">:</span><span class="w">     </span><span class="kc">true</span>
+<a id="__codelineno-6-22" name="__codelineno-6-22" href="#__codelineno-6-22"></a><span class="w">  </span><span class="p">},</span>
+<a id="__codelineno-6-23" name="__codelineno-6-23" href="#__codelineno-6-23"></a><span class="w">  </span><span class="nt">&quot;execution_note&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;BLOCKED — analysis-only mode&quot;</span><span class="p">,</span>
+<a id="__codelineno-6-24" name="__codelineno-6-24" href="#__codelineno-6-24"></a><span class="w">  </span><span class="nt">&quot;timestamp&quot;</span><span class="p">:</span><span class="w">    </span><span class="s2">&quot;2026-06-25T10:32:00+05:30&quot;</span>
+<a id="__codelineno-6-25" name="__codelineno-6-25" href="#__codelineno-6-25"></a><span class="p">}</span>
+</code></pre></div>
+<hr />
+<h2 id="7-ui-components-monitor-hub">7. UI Components — Monitor Hub<a class="headerlink" href="#7-ui-components-monitor-hub" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Dashboard
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>│
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>├── CandleChart          ← chart markers (BUY ↑ / SELL ↓ / SP ■)
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>├── IndicatorPanel       ← scalar values (RSI, MACD, ATR)
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>├── ScenarioPanel        ← dominant scenario + confidence bar      [❌ placeholder → needs wiring]
+<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>│
+<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>└── Monitor Hub (new)
+<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>    ├── DecisionReport   ← best signal for current symbol: action, SL, TP, R:R, confidence
+<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>    ├── SignalFeed        ← last 20 signals with timestamps + reasons
+<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>    └── EngineStatus      ← scheduler state, last run time, next run countdown
+</code></pre></div>
+<hr />
+<h2 id="8-backend-file-map">8. Backend File Map<a class="headerlink" href="#8-backend-file-map" title="Permanent link">&para;</a></h2>
+<h3 id="exists">Exists ✅<a class="headerlink" href="#exists" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>src/utils/algo_engine.py</code></td>
+<td><code>EngineState</code>, <code>run_cycle()</code>, scheduler loop</td>
+</tr>
+<tr>
+<td><code>src/utils/algo_strategies.py</code></td>
+<td>Strategy classes, <code>AlgoSignal</code>, <code>STRATEGY_REGISTRY</code></td>
+</tr>
+<tr>
+<td><code>src/utils/technical_analysis.py</code></td>
+<td><code>compute_indicators()</code></td>
+</tr>
+<tr>
+<td><code>src/utils/scenario_engine.py</code></td>
+<td><code>ScenarioEngine.score_scenarios()</code></td>
+</tr>
+<tr>
+<td><code>src/utils/rr_calculator.py</code></td>
+<td><code>calculate_sl_tp()</code> — ATR-based</td>
+</tr>
+<tr>
+<td><code>src/utils/risk_manager.py</code></td>
+<td>Kill-switch (3-tier), daily-loss gate, position sizing</td>
+</tr>
+<tr>
+<td><code>src/utils/exit_monitor.py</code></td>
+<td><code>ExitMonitor.should_exit()</code> — 6 exit rules</td>
+</tr>
+<tr>
+<td><code>src/tools/kite_tools.py</code></td>
+<td><code>KiteOrderManager</code> (BLOCKED in analysis mode)</td>
+</tr>
+<tr>
+<td><code>src/tools/historical_data.py</code></td>
+<td>Historical data manager</td>
+</tr>
+<tr>
+<td><code>src/api/routers/algo.py</code></td>
+<td><code>/algo/*</code> — 6 REST endpoints</td>
+</tr>
+<tr>
+<td><code>src/utils/db_logger.py</code></td>
+<td>TimescaleDB signal logging</td>
+</tr>
+</tbody>
+</table>
+<h3 id="needs-building">Needs Building ❌<a class="headerlink" href="#needs-building" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>src/utils/multi_timeframe.py</code></td>
+<td>Fetch + score 4 timeframes, return confluence result</td>
+</tr>
+<tr>
+<td><code>src/api/routers/indicators.py</code></td>
+<td><code>/api/indicators/{symbol}</code> — returns per-candle EMA/RSI arrays</td>
+</tr>
+<tr>
+<td><code>src/utils/position_manager.py</code></td>
+<td><code>ActivePosition</code> registry + P&amp;L tracker</td>
+</tr>
+<tr>
+<td><code>src/utils/position_monitor_loop.py</code></td>
+<td>Async polling loop → ExitMonitor → Phase 2</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="9-frontend-file-map">9. Frontend File Map<a class="headerlink" href="#9-frontend-file-map" title="Permanent link">&para;</a></h2>
+<h3 id="exists_1">Exists ✅<a class="headerlink" href="#exists_1" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>features/chart/CandleChart.jsx</code></td>
+<td>Chart rendering</td>
+</tr>
+<tr>
+<td><code>features/chart/useChartAdapter.js</code></td>
+<td><code>setCandles / setIndicators / setSignals / setSPWarnings</code></td>
+</tr>
+<tr>
+<td><code>features/analysis/IndicatorPanel.jsx</code></td>
+<td>Scalar indicator display</td>
+</tr>
+<tr>
+<td><code>features/algo/SignalFeed.jsx</code></td>
+<td>Signal cards</td>
+</tr>
+<tr>
+<td><code>features/algo/AlgoEngine.jsx</code></td>
+<td>Engine status + Run button</td>
+</tr>
+<tr>
+<td><code>services/api.js</code></td>
+<td><code>getAlgoSignals</code>, <code>fetchIndicators</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="needs-building_1">Needs Building ❌<a class="headerlink" href="#needs-building_1" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>features/algo/DecisionReport.jsx</code></td>
+<td>Best signal panel: action pill, SL/TP, confidence badge</td>
+</tr>
+<tr>
+<td><code>features/analysis/ScenarioPanel.jsx</code></td>
+<td>Replace placeholder with real scenario data</td>
+</tr>
+<tr>
+<td><code>hooks/useSignalMarkers.js</code></td>
+<td>Polls <code>/algo/signals</code>, calls <code>setSignals()</code> on chart</td>
+</tr>
+<tr>
+<td><code>hooks/useIndicatorOverlay.js</code></td>
+<td>Fetches per-candle EMA arrays, calls <code>setIndicators()</code></td>
+</tr>
+<tr>
+<td><code>features/algo/EngineStatus.jsx</code></td>
+<td>Scheduler state, last run, next run countdown</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="10-build-order-recommended">10. Build Order (Recommended)<a class="headerlink" href="#10-build-order-recommended" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What</th>
+<th>Unblocks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1</strong></td>
+<td><code>useSignalMarkers</code> hook + wire to chart</td>
+<td>Chart markers visible immediately</td>
+</tr>
+<tr>
+<td><strong>2</strong></td>
+<td><code>/api/indicators/{symbol}</code> backend endpoint</td>
+<td>Per-candle EMA/RSI series</td>
+</tr>
+<tr>
+<td><strong>3</strong></td>
+<td><code>useIndicatorOverlay</code> hook + wire to chart</td>
+<td>EMA line overlays on chart</td>
+</tr>
+<tr>
+<td><strong>4</strong></td>
+<td>Real <code>ScenarioPanel</code></td>
+<td>Scenario + confidence live</td>
+</tr>
+<tr>
+<td><strong>5</strong></td>
+<td><code>DecisionReport</code> panel</td>
+<td>Best strategy report on Dashboard</td>
+</tr>
+<tr>
+<td><strong>6</strong></td>
+<td><code>multi_timeframe.py</code> + integrate in <code>run_cycle</code></td>
+<td>4-timeframe confluence</td>
+</tr>
+<tr>
+<td><strong>7</strong></td>
+<td><code>position_manager.py</code> + <code>position_monitor_loop.py</code></td>
+<td>Phase 2 position monitor</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="11-key-constraints-non-negotiable">11. Key Constraints (Non-Negotiable)<a class="headerlink" href="#11-key-constraints-non-negotiable" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>R:R gate</strong>: SL = <code>entry − 1.5 × ATR</code>, TP = <code>entry + 3 × ATR</code>. R:R must be ≥ 1:2</li>
+<li><strong>Scenario gate</strong>: confidence ≥ 60% before any recommendation</li>
+<li><strong>Kill-switch</strong>: 3-tier — in-process flag, Redis key <code>trading_kill_switch</code>, flag file (<code>tempfile.gettempdir()/trading_kill_switch</code>)</li>
+<li><strong>Market hours</strong>: 09:15–15:30 IST only. All timestamps in IST (+05:30)</li>
+<li><strong>Position size</strong>: Max 5% of capital per signal</li>
+<li><strong>Daily loss</strong>: Max 2% of opening capital — triggers kill-switch if breached</li>
+<li><strong>Analysis only</strong>: HTTP 403 on all order placement endpoints. No live trades</li>
+<li><strong>lightweight-charts</strong>: Pinned at <code>4.2.0</code> — do NOT upgrade to 5.x</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tracking", "navigation.tabs", "navigation.sections", "navigation.expand", "toc.follow", "search.suggest", "search.highlight"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+    
+  </body>
+</html>

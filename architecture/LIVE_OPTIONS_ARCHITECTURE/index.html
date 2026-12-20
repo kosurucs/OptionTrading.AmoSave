@@ -1,0 +1,5916 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Live options trading and backtesting platform for Python">
+      
+      
+        <meta name="author" content="Michael Chu">
+      
+      
+        <link rel="canonical" href="https://kosurucs.github.io/OptionTrading.AmoSave/architecture/LIVE_OPTIONS_ARCHITECTURE/">
+      
+      
+        <link rel="prev" href="../">
+      
+      
+        <link rel="next" href="../IMPLEMENTATION_VALIDATION/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/logo-small.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>Live Options Architecture - OptionTrading.AmoSave Documentation</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Onest:300,300i,400,400i,700,700i%7CJetBrains+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Onest";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/_mkdocstrings.css">
+    
+      <link rel="stylesheet" href="../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#tafm-assistance-live-options-architecture" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="OptionTrading.AmoSave Documentation" class="md-header__button md-logo" aria-label="OptionTrading.AmoSave Documentation" data-md-component="logo">
+      
+  <img src="../../assets/logo-small-dark.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            OptionTrading.AmoSave Documentation
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Live Options Architecture
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+    
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/kosurucs/OptionTrading.AmoSave" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    kosurucs/OptionTrading.AmoSave
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../getting-started/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Getting Started
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../strategies/" class="md-tabs__link">
+          
+  
+  
+  Strategies
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../parameters/" class="md-tabs__link">
+          
+  
+  
+  Configuration
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../examples/" class="md-tabs__link">
+          
+  
+  
+  Guides
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../" class="md-tabs__link">
+          
+  
+  
+  Architecture
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../api-reference/" class="md-tabs__link">
+          
+  
+  
+  Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="OptionTrading.AmoSave Documentation" class="md-nav__button md-logo" aria-label="OptionTrading.AmoSave Documentation" data-md-component="logo">
+      
+  <img src="../../assets/logo-small-dark.png" alt="logo">
+
+    </a>
+    OptionTrading.AmoSave Documentation
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/kosurucs/OptionTrading.AmoSave" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    kosurucs/OptionTrading.AmoSave
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting Started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Strategies
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Strategies
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../strategies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../strategies/singles/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Single-Leg Strategies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../strategies/straddles-strangles/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Straddles & Strangles
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../strategies/spreads/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vertical Spreads
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../strategies/butterflies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Butterflies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../strategies/iron-strategies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Iron Condors & Iron Butterflies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../strategies/condors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Condor Spreads
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../strategies/covered/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Covered & Collar Strategies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../strategies/calendars/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Calendar Spreads
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../strategies/diagonals/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Diagonal Spreads
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Configuration
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parameters/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Parameters
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../entry-signals/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Entry Signals
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../plugins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Plugins
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guides
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guides
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Examples
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../data/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Data Management
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../live-trading/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Live Trade-Plan Contracts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Architecture
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Live Options Architecture
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Live Options Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#document-decision-summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Document Decision Summary
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#architecture-review-verdict" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Architecture Review Verdict
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Architecture Review Verdict">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#critical-corrections" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Critical corrections
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#improved-architecture-blueprint" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Improved Architecture Blueprint
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Improved Architecture Blueprint">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#a-canonical-application-plane" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A. Canonical application plane
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#b-data-and-contract-plane" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        B. Data and contract plane
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#c-strategy-and-trade-plan-plane" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        C. Strategy and trade-plan plane
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#d-durable-execution-plane" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        D. Durable execution plane
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#e-monitoring-and-protection-plane" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E. Monitoring and protection plane
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1-purpose" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Purpose
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-system-objective" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. System Objective
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2a-indian-derivative-coverage-matrix" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2A. Indian Derivative Coverage Matrix
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-repository-responsibilities" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Repository Responsibilities
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. Repository Responsibilities">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31-optopsy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 Optopsy
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32-tafmasistance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 TAFMAsistance
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-target-page-flow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Target Page Flow
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. Target Page Flow">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41-strategy-builder" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 Strategy Builder
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42-simulation-page" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2 Simulation Page
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#43-live-execution-workspace" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.3 Live Execution Workspace
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-target-data-flow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Target Data Flow
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5. Target Data Flow">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#51-historical-backtest-flow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.1 Historical Backtest Flow
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#52-live-trade-preview-flow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.2 Live Trade Preview Flow
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#53-live-submission-flow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.3 Live Submission Flow
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-live-execution-architecture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Live Execution Architecture
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6. Live Execution Architecture">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#61-core-services" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.1 Core Services
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6.1 Core Services">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#optopsyadapter" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        OptopsyAdapter
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tradeplanbuilder" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        TradePlanBuilder
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#liveorderservice" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        LiveOrderService
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#reconciliationservice" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ReconciliationService
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#positionmonitorservice" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PositionMonitorService
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#62-managed-position-state" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.2 Managed Position State
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-exact-kite-leg-mapping" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Exact Kite Leg Mapping
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-live-risk-gate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. Live Risk Gate
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9-one-click-execution-policy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. One-Click Execution Policy
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#10-kite-integration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10. Kite Integration
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="10. Kite Integration">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#101-authentication" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10.1 Authentication
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#102-order-operations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10.2 Order Operations
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#103-kiteticker" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10.3 KiteTicker
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#104-order-response-handling" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10.4 Order Response Handling
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#11-exit-and-position-monitoring" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11. Exit and Position Monitoring
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#12-api-contract" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12. API Contract
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="12. API Contract">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#121-optopsy-routes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12.1 Optopsy Routes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#122-live-preview-and-execution-routes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12.2 Live Preview and Execution Routes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#123-strict-request-principles" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12.3 Strict Request Principles
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#124-broker-mutation-envelope" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12.4 Broker Mutation Envelope
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#13-ui-architecture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        13. UI Architecture
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="13. UI Architecture">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#131-stores" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        13.1 Stores
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#132-services" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        13.2 Services
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#133-components" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        13.3 Components
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#14-security" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        14. Security
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#15-persistence" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        15. Persistence
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#16-observability" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        16. Observability
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#17-migration-sequence" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        17. Migration Sequence
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="17. Migration Sequence">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#phase-0-architecture-gate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 0 — Architecture gate
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#phase-1-contract-and-provider-boundary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 1 — Contract and provider boundary
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#phase-2-live-preview" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 2 — Live preview
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#phase-3-live-order-service" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 3 — Live order service
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#phase-4-position-and-order-reconciliation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 4 — Position and order reconciliation
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#phase-5-real-time-monitoring" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 5 — Real-time monitoring
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#phase-6-remove-paper-and-analysis-only-artifacts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 6 — Remove paper and analysis-only artifacts
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#phase-7-controlled-release" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 7 — Controlled release
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#18-file-level-target-changes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        18. File-Level Target Changes
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="18. File-Level Target Changes">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#backend" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Backend
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#frontend" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Frontend
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#19-test-strategy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        19. Test Strategy
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="19. Test Strategy">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#unit-tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Unit Tests
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#integration-tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Integration Tests
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ui-tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        UI Tests
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#safety-tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Safety Tests
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#20-explicitly-removed-concepts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        20. Explicitly Removed Concepts
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#21-completion-definition" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        21. Completion Definition
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#21a-release-gates" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        21A. Release Gates
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#22-relationship-to-existing-plans" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        22. Relationship to Existing Plans
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#23-day-trading-target-capture-25-option-premium-points" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        23. Day-Trading Target: Capture 25 Option-Premium Points
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="23. Day-Trading Target: Capture 25 Option-Premium Points">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#231-base-trade-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        23.1 Base Trade Model
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#232-why-not-a-fixed-premium-target" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        23.2 Why Not a Fixed Premium Target
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#233-valid-signal-pipeline" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        23.3 Valid-Signal Pipeline
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#234-opening-range-setup" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        23.4 Opening-Range Setup
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#235-trend-and-momentum-confirmation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        23.5 Trend and Momentum Confirmation
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#236-option-chain-confirmation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        23.6 Option-Chain Confirmation
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#237-strike-selection" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        23.7 Strike Selection
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#238-trade-lifecycle" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        23.8 Trade Lifecycle
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#239-next-trade-rule" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        23.9 Next-Trade Rule
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2310-signal-quality-score" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        23.10 Signal Quality Score
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2311-required-historical-validation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        23.11 Required Historical Validation
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../IMPLEMENTATION_VALIDATION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Implementation Validation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../DERIVATIVE_TRADING_AGENT_PLAN/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Derivative Trading Agent Plan
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../BACKTEST_IMPLEMENTATION_PLAN/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Backtest Implementation Plan
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../HISTORICAL_DATA_PAGE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Historical Data Page
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../HISTORICAL_DATA_CHANGES/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Historical Data Changes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ALGO_ENGINE_DESIGN/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Algo Engine Design
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ALGO_ENGINE_DESIGN_v1.0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Algo Engine v1.0
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ALGO_ENGINE_DESIGN_v0.1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Algo Engine v0.1
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../TAFM_DOCUMENTS_INDEX/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TAFM Documentation Index
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api-reference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API Reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#document-decision-summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Document Decision Summary
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#architecture-review-verdict" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Architecture Review Verdict
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Architecture Review Verdict">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#critical-corrections" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Critical corrections
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#improved-architecture-blueprint" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Improved Architecture Blueprint
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Improved Architecture Blueprint">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#a-canonical-application-plane" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A. Canonical application plane
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#b-data-and-contract-plane" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        B. Data and contract plane
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#c-strategy-and-trade-plan-plane" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        C. Strategy and trade-plan plane
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#d-durable-execution-plane" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        D. Durable execution plane
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#e-monitoring-and-protection-plane" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E. Monitoring and protection plane
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1-purpose" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Purpose
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-system-objective" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. System Objective
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2a-indian-derivative-coverage-matrix" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2A. Indian Derivative Coverage Matrix
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-repository-responsibilities" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Repository Responsibilities
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. Repository Responsibilities">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31-optopsy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 Optopsy
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32-tafmasistance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 TAFMAsistance
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-target-page-flow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Target Page Flow
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. Target Page Flow">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41-strategy-builder" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 Strategy Builder
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42-simulation-page" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2 Simulation Page
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#43-live-execution-workspace" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.3 Live Execution Workspace
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-target-data-flow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Target Data Flow
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5. Target Data Flow">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#51-historical-backtest-flow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.1 Historical Backtest Flow
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#52-live-trade-preview-flow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.2 Live Trade Preview Flow
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#53-live-submission-flow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.3 Live Submission Flow
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-live-execution-architecture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Live Execution Architecture
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6. Live Execution Architecture">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#61-core-services" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.1 Core Services
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6.1 Core Services">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#optopsyadapter" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        OptopsyAdapter
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tradeplanbuilder" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        TradePlanBuilder
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#liveorderservice" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        LiveOrderService
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#reconciliationservice" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ReconciliationService
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#positionmonitorservice" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PositionMonitorService
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#62-managed-position-state" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.2 Managed Position State
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-exact-kite-leg-mapping" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Exact Kite Leg Mapping
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-live-risk-gate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. Live Risk Gate
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9-one-click-execution-policy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. One-Click Execution Policy
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#10-kite-integration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10. Kite Integration
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="10. Kite Integration">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#101-authentication" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10.1 Authentication
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#102-order-operations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10.2 Order Operations
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#103-kiteticker" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10.3 KiteTicker
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#104-order-response-handling" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10.4 Order Response Handling
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#11-exit-and-position-monitoring" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11. Exit and Position Monitoring
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#12-api-contract" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12. API Contract
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="12. API Contract">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#121-optopsy-routes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12.1 Optopsy Routes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#122-live-preview-and-execution-routes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12.2 Live Preview and Execution Routes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#123-strict-request-principles" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12.3 Strict Request Principles
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#124-broker-mutation-envelope" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12.4 Broker Mutation Envelope
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#13-ui-architecture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        13. UI Architecture
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="13. UI Architecture">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#131-stores" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        13.1 Stores
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#132-services" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        13.2 Services
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#133-components" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        13.3 Components
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#14-security" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        14. Security
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#15-persistence" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        15. Persistence
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#16-observability" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        16. Observability
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#17-migration-sequence" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        17. Migration Sequence
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="17. Migration Sequence">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#phase-0-architecture-gate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 0 — Architecture gate
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#phase-1-contract-and-provider-boundary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 1 — Contract and provider boundary
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#phase-2-live-preview" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 2 — Live preview
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#phase-3-live-order-service" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 3 — Live order service
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#phase-4-position-and-order-reconciliation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 4 — Position and order reconciliation
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#phase-5-real-time-monitoring" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 5 — Real-time monitoring
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#phase-6-remove-paper-and-analysis-only-artifacts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 6 — Remove paper and analysis-only artifacts
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#phase-7-controlled-release" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 7 — Controlled release
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#18-file-level-target-changes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        18. File-Level Target Changes
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="18. File-Level Target Changes">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#backend" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Backend
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#frontend" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Frontend
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#19-test-strategy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        19. Test Strategy
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="19. Test Strategy">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#unit-tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Unit Tests
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#integration-tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Integration Tests
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ui-tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        UI Tests
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#safety-tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Safety Tests
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#20-explicitly-removed-concepts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        20. Explicitly Removed Concepts
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#21-completion-definition" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        21. Completion Definition
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#21a-release-gates" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        21A. Release Gates
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#22-relationship-to-existing-plans" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        22. Relationship to Existing Plans
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#23-day-trading-target-capture-25-option-premium-points" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        23. Day-Trading Target: Capture 25 Option-Premium Points
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="23. Day-Trading Target: Capture 25 Option-Premium Points">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#231-base-trade-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        23.1 Base Trade Model
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#232-why-not-a-fixed-premium-target" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        23.2 Why Not a Fixed Premium Target
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#233-valid-signal-pipeline" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        23.3 Valid-Signal Pipeline
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#234-opening-range-setup" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        23.4 Opening-Range Setup
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#235-trend-and-momentum-confirmation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        23.5 Trend and Momentum Confirmation
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#236-option-chain-confirmation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        23.6 Option-Chain Confirmation
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#237-strike-selection" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        23.7 Strike Selection
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#238-trade-lifecycle" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        23.8 Trade Lifecycle
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#239-next-trade-rule" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        23.9 Next-Trade Rule
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2310-signal-quality-score" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        23.10 Signal Quality Score
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2311-required-historical-validation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        23.11 Required Historical Validation
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="tafm-assistance-live-options-architecture">TAFM Assistance — Live Options Architecture<a class="headerlink" href="#tafm-assistance-live-options-architecture" title="Permanent link">&para;</a></h1>
+<h2 id="document-decision-summary">Document Decision Summary<a class="headerlink" href="#document-decision-summary" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Execution target: live Kite trading only.</li>
+<li>Historical/simulation trading: Optopsy.</li>
+<li>Live trade target: collect 25 option-premium points at the complete
+  strategy level.</li>
+<li>Lot count: scales rupee P&amp;L and risk only; it does not change the 25-point
+  strategy target.</li>
+<li>LLM, Pine Script, TradingView and UI actions: analysis inputs only.</li>
+<li>Server: sole authority for contract, lot, margin, R:R, risk and execution.</li>
+<li>Kite: sole authority for live order status, fills and positions.</li>
+<li>Paper trading: not used in the target architecture.</li>
+</ul>
+<p>When a strategy contains multiple legs, evaluate the combined entry and exit
+net premium:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>Net entry premium = paid premium - received premium
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>Net exit premium = paid premium - received premium
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>Collected premium points = net exit premium - net entry premium
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>Required target = 25 points
+</code></pre></div>
+<h2 id="architecture-review-verdict">Architecture Review Verdict<a class="headerlink" href="#architecture-review-verdict" title="Permanent link">&para;</a></h2>
+<p>The document defines a strong high-level live-trading architecture, but it
+must be treated as a target design rather than an implementation-ready
+build specification until the following corrections are incorporated.</p>
+<h3 id="critical-corrections">Critical corrections<a class="headerlink" href="#critical-corrections" title="Permanent link">&para;</a></h3>
+<ol>
+<li>
+<p><strong>No native atomic basket order</strong>
+   Kite Connect exposes basket margin calculation and individual
+   <code>place_order()</code> calls. It does not make a group of individual leg orders
+   atomic. The execution service must use explicit leg state, submission
+   order, partial-fill handling and compensation logic.</p>
+</li>
+<li>
+<p><strong>No paper or fake live fallback</strong>
+   The live implementation must not keep a paper branch hidden behind
+   configuration. Development-only modes may replay historical or shadow
+   live data, but they must not create broker-style fills or appear as an
+   executable live position.</p>
+</li>
+<li>
+<p><strong>The app entrypoint must be unified</strong>
+   TAFMAsistance currently contains a legacy <code>trading_bot/src/api.py</code> module,
+   an <code>trading_bot/src/api/app.py</code> FastAPI app and a
+   <code>trading_bot/src/ui_api.py</code> compatibility wrapper. A live implementation
+   needs one canonical app with one dependency graph and one Kite session.</p>
+</li>
+<li>
+<p><strong>Broker state is the authority</strong>
+   Kite orders, executions and positions must be authoritative. TAFM
+   database state must be a lifecycle projection and audit record, never a
+   substitute fill or position source.</p>
+</li>
+<li>
+<p><strong>Premium P&amp;L needs a signed leg formula</strong>
+   The 25-point target must be computed by leg side, quantity and lot size:</p>
+</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Signed entry cash flow for each leg =
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>  leg_quantity * lot_size * (-1 for BUY, +1 for SELL) * entry_premium
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>Signed exit cash flow for each leg =
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>  leg_quantity * lot_size * (+1 for BUY, -1 for SELL) * exit_premium
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>Strategy premium P&amp;L =
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>  sum(signed_exit_cash_flow - signed_entry_cash_flow)
+</code></pre></div>
+<p>This convention supports one-leg positions, debit spreads, credit spreads,
+   ratio strategies and unequal quantities. The preview must show both net
+   premium P&amp;L and rupee P&amp;L.</p>
+<ol>
+<li>
+<p><strong>Historical option-chain data is a separate provider</strong>
+   yfinance-based OHLCV is not a historical option-chain data source.
+   It cannot reliably supply historical bid/ask, exact strike, Greeks,
+   traded volume or open interest. Optopsy needs a provider with historical
+   chain snapshots or a licensed exchange/vendor feed.</p>
+</li>
+<li>
+<p><strong>Exchange coverage requires instrument adapters</strong>
+   NSE, BSE, NFO, BFO, CDS and MCX have different products, sessions,
+   expiries, lot sizes, tick sizes, margin rules and option semantics.
+   The system needs segment-specific adapters. BFO and every future Kite
+   instrument change must be treated dynamically through the instrument
+   master rather than hardcoded only.</p>
+</li>
+<li>
+<p><strong>The 25-point target is a policy, not a guarantee</strong>
+   The target must be marked infeasible when a credit spread or other
+   structured position has no possible 25-point net-profit outcome.
+   The engine must calculate target feasibility, executable bid/ask,
+   slippage, commission and maximum loss.</p>
+</li>
+<li>
+<p><strong>Risk must be basket risk, not only 5% notional</strong>
+   The live engine must calculate theoretical maximum loss, margin,
+   aggregate basket delta/gamma/vega/theta, open positions, M2M P&amp;L,
+   available margin and daily loss. A 5% notional proxy is not sufficient.</p>
+</li>
+<li>
+<p><strong>Automated exits need exchange-native protection</strong>
+    Kite disconnect or API failure must not leave an open basket protected
+    only by an application process. Use exchange-supported stop orders,
+    GTT or other permitted protective orders where available, with explicit
+    broker and exchange support checks.</p>
+</li>
+<li>
+<p><strong>The signal score must be calibrated</strong>
+    A score of 80, opening-range assumptions and 60% scenario threshold are
+    tuning defaults, not known profitable rules. They require walk-forward,
+    out-of-sample and live slippage validation before activation.</p>
+</li>
+<li>
+<p><strong>Compliance and controlled rollout are required</strong>
+    Live algorithmic trading may require exchange/broker approval, API
+    permissions, strategy reporting, operator controls and an auditable
+    kill-switch process. These must be part of the implementation plan.</p>
+</li>
+</ol>
+<h2 id="improved-architecture-blueprint">Improved Architecture Blueprint<a class="headerlink" href="#improved-architecture-blueprint" title="Permanent link">&para;</a></h2>
+<p>The implementation should be organized as five explicit planes. A plane
+must not call broker mutation APIs unless that capability is owned by the
+execution plane.</p>
+<h3 id="a-canonical-application-plane">A. Canonical application plane<a class="headerlink" href="#a-canonical-application-plane" title="Permanent link">&para;</a></h3>
+<p>Create one FastAPI application:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>trading_bot/src/app.py
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>  FastAPI lifecycle
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>  one KiteSessionProvider
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>  one segmented market-data provider
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>  one optopsy service
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>  one live execution service
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>  one reconciliation worker
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>  one position monitor
+</code></pre></div>
+<p>Rules:</p>
+<ul>
+<li><code>src/ui_api.py</code>, <code>src/api.py</code> and <code>src/api/app.py</code> must be consolidated
+  or reduced to thin compatibility imports.</li>
+<li>Only the canonical app creates Kite sessions.</li>
+<li>Authentication, credentials and market sessions are initialized once.</li>
+<li>Routers receive dependencies only through FastAPI <code>Depends()</code>.</li>
+<li>No router imports another router's process-global state.</li>
+<li>Every process startup runs a reconciliation pass before accepting entries.</li>
+</ul>
+<h3 id="b-data-and-contract-plane">B. Data and contract plane<a class="headerlink" href="#b-data-and-contract-plane" title="Permanent link">&para;</a></h3>
+<p>Implement providers rather than one large instrument resolver:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>MarketDataProvider
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>  live quote
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>  depth
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>  candles
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>  historical candles
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>InstrumentProvider
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>  Kite instrument master
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>  exact tradingsymbol/token
+<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>  lot/tick/freeze quantity
+<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>  expiry/strike/option type
+<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>
+<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>HistoricalOptionChainProvider
+<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>  timestamped option chain snapshots
+<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>  bid/ask/delta/volume/OI/IV
+<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>
+<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>SegmentAdapter
+<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>  NSE/BSE/NFO/BFO/MCX/CDS validation
+<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a>  session hours
+<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a>  product and margin rules
+</code></pre></div>
+<p>The provider interface must distinguish:</p>
+<ul>
+<li>unavailable</li>
+<li>stale</li>
+<li>malformed</li>
+<li>valid</li>
+<li>reconstructed/derived</li>
+</ul>
+<p>A missing provider result must never be converted to a zero or false success
+result.</p>
+<h3 id="c-strategy-and-trade-plan-plane">C. Strategy and trade-plan plane<a class="headerlink" href="#c-strategy-and-trade-plan-plane" title="Permanent link">&para;</a></h3>
+<p>Optopsy calculates candidate strategies and historical statistics.
+TAFM converts those candidates into a server-owned trade plan.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>StrategyRequest
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>  -&gt;
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>StrategyCandidate
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>  -&gt;
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>ExactInstrumentResolution
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>  -&gt;
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>LiveContractSnapshot
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>  -&gt;
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>BasketRiskAndMarginCheck
+<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>  -&gt;
+<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>ImmutableTradePreview
+</code></pre></div>
+<p>The strategy plane must emit a versioned policy result:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>policy_version
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>strategy_name
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>strategy_parameters_hash
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>legs
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>normalized_net_entry
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>target_mark
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>stop_mark
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>target_feasible
+<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>maximum_loss
+<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>margin_required
+<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>greeks
+<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>signal_score
+<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>failed_gates
+</code></pre></div>
+<p>The UI is not a source of contract identity, quantity, entry, stop or target
+values.</p>
+<h3 id="d-durable-execution-plane">D. Durable execution plane<a class="headerlink" href="#d-durable-execution-plane" title="Permanent link">&para;</a></h3>
+<p>The broker execution service owns state transitions and order workers.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>TradePreview
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>  -&gt;
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>LiveIntent
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>  -&gt;
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>OrderSubmissionWorker
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>  -&gt;
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>Kite place/modify/cancel
+<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>  -&gt;
+<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>BrokerEventRecorder
+<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>  -&gt;
+<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>ReconciliationWorker
+<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>  -&gt;
+<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>PositionStateProjection
+</code></pre></div>
+<p>Required infrastructure:</p>
+<ul>
+<li>PostgreSQL/TimescaleDB as the lifecycle database</li>
+<li>transactional outbox for order actions</li>
+<li>database unique constraint for idempotency keys</li>
+<li>worker lease/lock for each live intent</li>
+<li>append-only order, fill, position and reconciliation events</li>
+<li>no process-only Python list as execution authority</li>
+<li>no blind retries after ambiguous broker responses</li>
+</ul>
+<h3 id="e-monitoring-and-protection-plane">E. Monitoring and protection plane<a class="headerlink" href="#e-monitoring-and-protection-plane" title="Permanent link">&para;</a></h3>
+<p>Application monitoring is not the only order protection.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Broker-native protective order
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>  +
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>Exchange-side trigger/status reconciliation
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>  +
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>KiteTicker live telemetry
+<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>  +
+<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>REST reconciliation fallback
+<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>  +
+<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>Kill-switch process
+<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>  +
+<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>TAFM exit monitor
+</code></pre></div>
+<p>Rules:</p>
+<ul>
+<li>The position monitor must fail closed if quote, position or broker status
+  is contradictory.</li>
+<li>KiteTicker disconnect triggers <code>RECONCILIATION_REQUIRED</code>.</li>
+<li>Automated entry stops immediately on telemetry degradation.</li>
+<li>Broker-native protective status is reconciled after restart.</li>
+<li>REST is used for reconciliation and validation, not as a silent fail-open
+  exit mechanism.</li>
+</ul>
+<h2 id="1-purpose">1. Purpose<a class="headerlink" href="#1-purpose" title="Permanent link">&para;</a></h2>
+<p>This document defines the target architecture for using Optopsy and
+TAFMAsistance as one live options-trading system.</p>
+<p>The target is <strong>live-only</strong>:</p>
+<ul>
+<li>No PAPER trading mode.</li>
+<li>No internal PAPER position ledger.</li>
+<li>No simulated broker-side PAPER orders.</li>
+<li>No hidden fallback that converts live intent into a local simulation.</li>
+<li>Kite is the only order and position authority.</li>
+<li>Analysis may occur offline or during market hours.</li>
+<li>Live submission requires explicit server-side revalidation and a
+  one-click execute action.</li>
+</ul>
+<p>The existing analysis-only and PAPER-ledger implementation must be treated
+as migration debt. It must not remain as a parallel execution mode.</p>
+<hr />
+<h2 id="2-system-objective">2. System Objective<a class="headerlink" href="#2-system-objective" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>GUI
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>  ├── Strategy selection
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>  ├── Historical backtest
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>  ├── Live option-chain view
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>  ├── Trade preview
+<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>  ├── One-click execute
+<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>  └── Position and order monitoring
+<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>        │
+<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>        ▼
+<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>TAFMAsistance FastAPI
+<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a>  ├── Optopsy integration
+<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a>  ├── Kite market-data access
+<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a>  ├── Contract resolution
+<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a>  ├── Risk validation
+<a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a>  ├── Idempotent order orchestration
+<a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a>  └── Reconciliation and exit monitoring
+<a id="__codelineno-8-17" name="__codelineno-8-17" href="#__codelineno-8-17"></a>        │
+<a id="__codelineno-8-18" name="__codelineno-8-18" href="#__codelineno-8-18"></a>        ├────────────────────┐
+<a id="__codelineno-8-19" name="__codelineno-8-19" href="#__codelineno-8-19"></a>        ▼                    ▼
+<a id="__codelineno-8-20" name="__codelineno-8-20" href="#__codelineno-8-20"></a>    Optopsy             Zerodha Kite
+<a id="__codelineno-8-21" name="__codelineno-8-21" href="#__codelineno-8-21"></a>  ├── Strategy engine   ├── Quotes
+<a id="__codelineno-8-22" name="__codelineno-8-22" href="#__codelineno-8-22"></a>  ├── Data adapter      ├── Instruments
+<a id="__codelineno-8-23" name="__codelineno-8-23" href="#__codelineno-8-23"></a>  ├── Multi-leg P&amp;L     ├── Margins
+<a id="__codelineno-8-24" name="__codelineno-8-24" href="#__codelineno-8-24"></a>  ├── Simulator         ├── Orders
+<a id="__codelineno-8-25" name="__codelineno-8-25" href="#__codelineno-8-25"></a>  └── Risk metrics      └── Positions
+</code></pre></div>
+<p>Optopsy owns strategy evaluation and historical trade construction.</p>
+<p>TAFMAsistance owns:</p>
+<ul>
+<li>Authentication</li>
+<li>Live market data</li>
+<li>Exact contract resolution</li>
+<li>Risk policy</li>
+<li>Lot and margin validation</li>
+<li>Kite order submission</li>
+<li>Partial-fill handling</li>
+<li>Position reconciliation</li>
+<li>Stop-loss, target, trailing, and kill-switch exits</li>
+<li>Persistent audit records</li>
+</ul>
+<p>The UI must never place, modify, or cancel orders directly.</p>
+<h2 id="2a-indian-derivative-coverage-matrix">2A. Indian Derivative Coverage Matrix<a class="headerlink" href="#2a-indian-derivative-coverage-matrix" title="Permanent link">&para;</a></h2>
+<p>Every supported instrument must pass its own segment adapter.</p>
+<table>
+<thead>
+<tr>
+<th>Segment</th>
+<th>Kite exchange</th>
+<th>Product families</th>
+<th>Required adapter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NSE equity</td>
+<td>NSE</td>
+<td>Cash, intraday, delivery</td>
+<td>spot price, lot quantity 1, delivery and MIS products</td>
+</tr>
+<tr>
+<td>BSE equity</td>
+<td>BSE</td>
+<td>Cash, intraday, delivery</td>
+<td>BSE symbol and session rules</td>
+</tr>
+<tr>
+<td>NSE index/stock derivatives</td>
+<td>NFO</td>
+<td>Future, option, spread</td>
+<td>exact expiry, strike, CE/PE, lot/tick/freeze quantity</td>
+</tr>
+<tr>
+<td>BSE index derivatives</td>
+<td>BFO</td>
+<td>Future, option, spread</td>
+<td>BSE instrument master and BFO session/risk rules</td>
+</tr>
+<tr>
+<td>Currency derivatives</td>
+<td>CDS</td>
+<td>Future, option</td>
+<td>INR currency unit, tick size and currency-lot rules</td>
+</tr>
+<tr>
+<td>Commodity derivatives</td>
+<td>MCX</td>
+<td>Future, option</td>
+<td>commodity lot/unit, currency and commodity-specific margins</td>
+</tr>
+</tbody>
+</table>
+<p>The system must not enable a strategy for a segment until that segment
+provides:</p>
+<ul>
+<li>exact instrument resolution</li>
+<li>live quote and depth</li>
+<li>historical source or explicitly disclosed unsupported-history state</li>
+<li>session and expiry validation</li>
+<li>lot/tick/freeze quantity</li>
+<li>margin and broker-risk calculation</li>
+<li>commission and statutory-cost model</li>
+<li>close/exit rules</li>
+<li>reconciliation and partial-fill behavior</li>
+<li>explicit tests</li>
+</ul>
+<p>Index futures, index options, stock futures, stock options, currency
+derivatives and commodity derivatives are different product types. They
+must not share a single P&amp;L or risk formula.</p>
+<hr />
+<h2 id="3-repository-responsibilities">3. Repository Responsibilities<a class="headerlink" href="#3-repository-responsibilities" title="Permanent link">&para;</a></h2>
+<h3 id="31-optopsy">3.1 Optopsy<a class="headerlink" href="#31-optopsy" title="Permanent link">&para;</a></h3>
+<p>Optopsy remains a Python backtesting library. It should not import
+<code>kiteconnect</code>, FastAPI, React, or TAFM-specific persistence code.</p>
+<p>Keep these Optopsy capabilities:</p>
+<ul>
+<li>CSV and option-chain DataFrame loading</li>
+<li>Calls and puts</li>
+<li>Vertical spreads</li>
+<li>Butterflies</li>
+<li>Condors</li>
+<li>Iron strategies</li>
+<li>Calendars and diagonals</li>
+<li>Raw trade output</li>
+<li>Aggregated DTE/delta statistics</li>
+<li>Slippage and commission</li>
+<li>Trade simulation</li>
+<li>Equity and risk metrics</li>
+<li>Stop-loss, take-profit, and hold-period exits</li>
+</ul>
+<p>Add only reusable integration boundaries:</p>
+<ul>
+<li>A TAFM-neutral provider interface for option-chain snapshots</li>
+<li>A normalized live trade-plan DTO or pandas conversion helper</li>
+<li>Stable strategy names and definitions</li>
+<li>Deterministic serialization for strategy parameters</li>
+<li>Reusable strategy-to-raw-trade conversion</li>
+</ul>
+<p>Do not add live broker mutations to Optopsy.</p>
+<h3 id="32-tafmasistance">3.2 TAFMAsistance<a class="headerlink" href="#32-tafmasistance" title="Permanent link">&para;</a></h3>
+<p>TAFMAsistance owns the application and broker lifecycle.</p>
+<p>Primary backend areas:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>trading_bot/src/
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>  api/routers/
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>    live_execution.py
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>    optopsy.py
+<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>    portfolio.py
+<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>    market.py
+<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>  services/
+<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>    optopsy_adapter.py
+<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>    trade_plan_builder.py
+<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>    live_order_service.py
+<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a>    reconciliation_service.py
+<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a>    position_monitor_service.py
+<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a>  domain/
+<a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a>    trade_plan.py
+<a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a>    managed_position.py
+<a id="__codelineno-9-16" name="__codelineno-9-16" href="#__codelineno-9-16"></a>    order_intent.py
+<a id="__codelineno-9-17" name="__codelineno-9-17" href="#__codelineno-9-17"></a>  tools/
+<a id="__codelineno-9-18" name="__codelineno-9-18" href="#__codelineno-9-18"></a>    kite_tools.py
+<a id="__codelineno-9-19" name="__codelineno-9-19" href="#__codelineno-9-19"></a>    instruments.py
+<a id="__codelineno-9-20" name="__codelineno-9-20" href="#__codelineno-9-20"></a>    market_data.py
+<a id="__codelineno-9-21" name="__codelineno-9-21" href="#__codelineno-9-21"></a>    kite_ticker_manager.py
+</code></pre></div>
+<p>Primary UI areas:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>trading_ui/src/
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>  pages/
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>    Backtest.jsx
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>    Simulate.jsx
+<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>    StrategyBuilder.jsx
+<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>  features/
+<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>    options/
+<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>    optopsy/
+<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a>    live-execution/
+<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a>  services/
+<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a>    api.js
+<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a>  store/
+<a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a>    liveExecutionStore.js
+<a id="__codelineno-10-14" name="__codelineno-10-14" href="#__codelineno-10-14"></a>    optopsyStore.js
+</code></pre></div>
+<p>Existing LLM, signal, and Pine modules remain analysis features. They must
+not become alternate execution entry points.</p>
+<hr />
+<h2 id="4-target-page-flow">4. Target Page Flow<a class="headerlink" href="#4-target-page-flow" title="Permanent link">&para;</a></h2>
+<h3 id="41-strategy-builder">4.1 Strategy Builder<a class="headerlink" href="#41-strategy-builder" title="Permanent link">&para;</a></h3>
+<p>The existing Strategy Builder becomes the trade-plan editor.</p>
+<p>User actions:</p>
+<ol>
+<li>Select underlying and exchange.</li>
+<li>Select expiry.</li>
+<li>Select a built-in or Optopsy strategy.</li>
+<li>Configure legs, strikes, delta targets, quantity, DTE and exit DTE.</li>
+<li>Fetch the current option chain.</li>
+<li>Run a historical backtest or shadow/live-data preview.</li>
+<li>Review the generated trade plan.</li>
+<li>Execute with one live action.</li>
+</ol>
+<p>The page must display:</p>
+<ul>
+<li>Exact NSE/BSE/NFO/BFO/MCX/CDS contracts</li>
+<li>Instrument tokens</li>
+<li>Current bid, ask and last price</li>
+<li>Delta and freshness</li>
+<li>Lot size</li>
+<li>Net debit or credit</li>
+<li>Maximum theoretical loss</li>
+<li>Maximum theoretical profit</li>
+<li>Breakeven points</li>
+<li>Estimated margin</li>
+<li>R:R</li>
+<li>Position-size percentage</li>
+<li>Daily-loss impact</li>
+<li>Kill-switch state</li>
+<li>Live-order preview</li>
+</ul>
+<p>The UI must not show or accept a fake fill. Live quotes are previews only
+until Kite returns order status and executions.</p>
+<h3 id="42-simulation-page">4.2 Simulation Page<a class="headerlink" href="#42-simulation-page" title="Permanent link">&para;</a></h3>
+<p>The placeholder <a href="/C:/Source/TAFMAsistance/TAFMAsistance/trading_ui/src/pages/Simulate.jsx">Simulate.jsx</a>
+should be replaced by Optopsy results.</p>
+<p>It should accept:</p>
+<ul>
+<li>Strategy</li>
+<li>Historical data range</li>
+<li>Capital</li>
+<li>Quantity</li>
+<li>Maximum concurrent positions</li>
+<li>Entry DTE</li>
+<li>Exit DTE</li>
+<li>Slippage</li>
+<li>Commission</li>
+<li>Stop-loss</li>
+<li>Take-profit</li>
+<li>Maximum hold days</li>
+</ul>
+<p>It should display:</p>
+<ul>
+<li>Trade log</li>
+<li>Equity curve</li>
+<li>Win rate</li>
+<li>Profit factor</li>
+<li>Total P&amp;L</li>
+<li>Sharpe and Sortino</li>
+<li>Maximum drawdown</li>
+<li>Exit reasons</li>
+<li>Commission and slippage impact</li>
+</ul>
+<p>Simulation results are evidence for planning only. They must not
+automatically create an order.</p>
+<h3 id="43-live-execution-workspace">4.3 Live Execution Workspace<a class="headerlink" href="#43-live-execution-workspace" title="Permanent link">&para;</a></h3>
+<p>Add a dedicated live execution panel.</p>
+<p>Each intent has:</p>
+<ul>
+<li>Immutable intent ID</li>
+<li>Snapshot hash</li>
+<li>Strategy and parameters</li>
+<li>Exact contracts</li>
+<li>Requested legs</li>
+<li>Requested quantities</li>
+<li>Server-derived entry prices</li>
+<li>Risk result</li>
+<li>Margin result</li>
+<li>Order status</li>
+<li>Per-leg Kite order IDs</li>
+<li>Partial-fill state</li>
+<li>Reconciliation state</li>
+<li>Kill-switch state</li>
+</ul>
+<p>One-click execution means:</p>
+<blockquote>
+<p>Submit all validated legs as a server-orchestrated basket. Kite places
+individual leg orders; it does not provide an atomic multi-leg fill
+guarantee. The engine must therefore reconcile every leg and run a
+compensation policy for rejected or partial legs.</p>
+</blockquote>
+<p>Kite may fill legs independently. The system must never claim a basket is
+filled until every leg has a reconciled terminal status.</p>
+<p>For a basket, submit in a platform-defined sequence. Initial release
+policy should prefer:</p>
+<ol>
+<li>Protective/hedge legs before tail exposure.</li>
+<li>Limit/SL-M orders with validated tick and exchange limits.</li>
+<li>Recheck broker positions and aggregate margin after each leg.</li>
+<li>Cancel unfilled remaining entry legs if the desired basket no longer
+   satisfies its risk or margin rule.</li>
+<li>Close or hedge already-filled legs if continuing would create unintended
+   naked risk.</li>
+</ol>
+<p>The compensation action must be deterministic and persisted. It must never
+depend on a new UI prompt or an unvalidated market quote.</p>
+<hr />
+<h2 id="5-target-data-flow">5. Target Data Flow<a class="headerlink" href="#5-target-data-flow" title="Permanent link">&para;</a></h2>
+<h3 id="51-historical-backtest-flow">5.1 Historical Backtest Flow<a class="headerlink" href="#51-historical-backtest-flow" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>UI strategy request
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>  -&gt;
+<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>FastAPI Optopsy route
+<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>  -&gt;
+<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>Load historical option-chain snapshot
+<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>  -&gt;
+<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>Optopsy csv_data/options_data adapter
+<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>  -&gt;
+<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a>Optopsy process_strategy/simulate
+<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a>  -&gt;
+<a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a>Serialize StrategyResult
+<a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a>  -&gt;
+<a id="__codelineno-11-13" name="__codelineno-11-13" href="#__codelineno-11-13"></a>Persist result and trade-plan snapshot
+<a id="__codelineno-11-14" name="__codelineno-11-14" href="#__codelineno-11-14"></a>  -&gt;
+<a id="__codelineno-11-15" name="__codelineno-11-15" href="#__codelineno-11-15"></a>UI chart/table/equity result
+</code></pre></div>
+<p>Historical option data must match this minimum contract:</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Required</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>underlying_symbol</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>option_type</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>expiration</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>quote_date</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>strike</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>bid</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>ask</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>delta</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>volume</td>
+<td>Slippage only</td>
+</tr>
+<tr>
+<td>open_interest</td>
+<td>Optional</td>
+</tr>
+<tr>
+<td>implied_volatility</td>
+<td>Optional</td>
+</tr>
+<tr>
+<td>underlying_price</td>
+<td>Optional</td>
+</tr>
+</tbody>
+</table>
+<p>The historical adapter must validate:</p>
+<ul>
+<li>File/row presence</li>
+<li>Column names and types</li>
+<li>Time ordering</li>
+<li>Duplicate contract snapshots</li>
+<li>Bid/ask validity</li>
+<li>Missing delta</li>
+<li>Duplicate entry/exit matches</li>
+</ul>
+<p>The historical data source must be a provider contract, not yfinance:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>UnderlyingSpotProvider
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>  -&gt; underlying OHLCV
+<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>HistoricalOptionChainProvider
+<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>  -&gt; exact strikes, expiries, option type, bid, ask, delta,
+<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>     open interest, volume, IV and timestamp
+<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>InstrumentMasterProvider
+<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a>  -&gt; lot, tick, expiry, freeze quantity and exchange metadata
+<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a>NormalizedChainSnapshot
+<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a>  -&gt; Optopsy-compatible or segment-specific DataFrame
+</code></pre></div>
+<p>For each supported segment, implementation must define:</p>
+<ul>
+<li>NSE/BSE cash or index spot source</li>
+<li>NFO/BFO future and option chain source</li>
+<li>MCX future and option chain source</li>
+<li>CDS future and option chain source</li>
+<li>provider license/data rights</li>
+<li>historical timestamp and timezone</li>
+<li>corporate-action and expiry adjustment rules</li>
+<li>missing-chain policy</li>
+<li>survivorship and delisting policy</li>
+</ul>
+<p>An in-memory, CSV or Parquet adapter may be used for development and
+backtesting, but live readiness requires a provider that can reproduce
+the historical contract and quote assumptions used by the signal strategy.</p>
+<p>Missing or invalid data must return a structured failure. It must not produce
+a success-shaped empty DataFrame.</p>
+<h3 id="52-live-trade-preview-flow">5.2 Live Trade Preview Flow<a class="headerlink" href="#52-live-trade-preview-flow" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>UI strategy and lots
+<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>  -&gt;
+<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>Server receives symbolic intent
+<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>  -&gt;
+<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>Resolve exact Kite instruments
+<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>  -&gt;
+<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a>Fetch fresh quote/depth
+<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>  -&gt;
+<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a>Fetch candles and indicators
+<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a>  -&gt;
+<a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a>Fetch margins and existing positions
+<a id="__codelineno-13-12" name="__codelineno-13-12" href="#__codelineno-13-12"></a>  -&gt;
+<a id="__codelineno-13-13" name="__codelineno-13-13" href="#__codelineno-13-13"></a>Select final contract quantities
+<a id="__codelineno-13-14" name="__codelineno-13-14" href="#__codelineno-13-14"></a>  -&gt;
+<a id="__codelineno-13-15" name="__codelineno-13-15" href="#__codelineno-13-15"></a>Calculate debit/credit and R:R
+<a id="__codelineno-13-16" name="__codelineno-13-16" href="#__codelineno-13-16"></a>  -&gt;
+<a id="__codelineno-13-17" name="__codelineno-13-17" href="#__codelineno-13-17"></a>Run all live risk gates
+<a id="__codelineno-13-18" name="__codelineno-13-18" href="#__codelineno-13-18"></a>  -&gt;
+<a id="__codelineno-13-19" name="__codelineno-13-19" href="#__codelineno-13-19"></a>Persist immutable trade preview
+<a id="__codelineno-13-20" name="__codelineno-13-20" href="#__codelineno-13-20"></a>  -&gt;
+<a id="__codelineno-13-21" name="__codelineno-13-21" href="#__codelineno-13-21"></a>Return preview to UI
+</code></pre></div>
+<p>The server must derive all contract identity and market values. The UI must
+not send a filled entry price, SL, TP or ATR as execution authority.</p>
+<h3 id="53-live-submission-flow">5.3 Live Submission Flow<a class="headerlink" href="#53-live-submission-flow" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>One-click execute
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>  -&gt;
+<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>Validate session and execution mode
+<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>  -&gt;
+<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a>Reload latest Kite contracts
+<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a>  -&gt;
+<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a>Reload latest quote/depth
+<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a>  -&gt;
+<a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a>Recheck lot size and margin
+<a id="__codelineno-14-10" name="__codelineno-14-10" href="#__codelineno-14-10"></a>  -&gt;
+<a id="__codelineno-14-11" name="__codelineno-14-11" href="#__codelineno-14-11"></a>Recheck kill switch and 2% daily-loss limit
+<a id="__codelineno-14-12" name="__codelineno-14-12" href="#__codelineno-14-12"></a>  -&gt;
+<a id="__codelineno-14-13" name="__codelineno-14-13" href="#__codelineno-14-13"></a>Recheck 5% position notional limit
+<a id="__codelineno-14-14" name="__codelineno-14-14" href="#__codelineno-14-14"></a>  -&gt;
+<a id="__codelineno-14-15" name="__codelineno-14-15" href="#__codelineno-14-15"></a>Recheck R:R &gt;= 2
+<a id="__codelineno-14-16" name="__codelineno-14-16" href="#__codelineno-14-16"></a>  -&gt;
+<a id="__codelineno-14-17" name="__codelineno-14-17" href="#__codelineno-14-17"></a>Recheck idempotency key
+<a id="__codelineno-14-18" name="__codelineno-14-18" href="#__codelineno-14-18"></a>  -&gt;
+<a id="__codelineno-14-19" name="__codelineno-14-19" href="#__codelineno-14-19"></a>Submit one leg at a time or an exchange-supported basket abstraction
+<a id="__codelineno-14-20" name="__codelineno-14-20" href="#__codelineno-14-20"></a>  -&gt;
+<a id="__codelineno-14-21" name="__codelineno-14-21" href="#__codelineno-14-21"></a>Persist each Kite order ID immediately
+<a id="__codelineno-14-22" name="__codelineno-14-22" href="#__codelineno-14-22"></a>  -&gt;
+<a id="__codelineno-14-23" name="__codelineno-14-23" href="#__codelineno-14-23"></a>Poll and reconcile order status
+<a id="__codelineno-14-24" name="__codelineno-14-24" href="#__codelineno-14-24"></a>  -&gt;
+<a id="__codelineno-14-25" name="__codelineno-14-25" href="#__codelineno-14-25"></a>Reconcile positions and average prices
+<a id="__codelineno-14-26" name="__codelineno-14-26" href="#__codelineno-14-26"></a>  -&gt;
+<a id="__codelineno-14-27" name="__codelineno-14-27" href="#__codelineno-14-27"></a>Return submitted/filled/rejected/partial status
+</code></pre></div>
+<p>No simulated fallback is permitted when Kite submission fails.</p>
+<hr />
+<h2 id="6-live-execution-architecture">6. Live Execution Architecture<a class="headerlink" href="#6-live-execution-architecture" title="Permanent link">&para;</a></h2>
+<h3 id="61-core-services">6.1 Core Services<a class="headerlink" href="#61-core-services" title="Permanent link">&para;</a></h3>
+<h4 id="optopsyadapter">OptopsyAdapter<a class="headerlink" href="#optopsyadapter" title="Permanent link">&para;</a></h4>
+<p>Responsibilities:</p>
+<ul>
+<li>Convert TAFM strategy requests to Optopsy kwargs</li>
+<li>Load a normalized historical DataFrame</li>
+<li>Call Optopsy strategy functions or <code>simulate()</code></li>
+<li>Convert raw pandas output into JSON-safe DTOs</li>
+<li>Prevent NaN/inf values from leaking across API boundaries</li>
+<li>Preserve source, parameters and snapshot hash</li>
+</ul>
+<h4 id="tradeplanbuilder">TradePlanBuilder<a class="headerlink" href="#tradeplanbuilder" title="Permanent link">&para;</a></h4>
+<p>Responsibilities:</p>
+<ul>
+<li>Convert an Optopsy strategy result or UI leg selection into an exact
+  live trade plan</li>
+<li>Resolve one instrument per leg</li>
+<li>Preserve leg side and option type</li>
+<li>Calculate quantities in whole lots</li>
+<li>Reject unsupported or ambiguous contract mappings</li>
+</ul>
+<h4 id="liveorderservice">LiveOrderService<a class="headerlink" href="#liveorderservice" title="Permanent link">&para;</a></h4>
+<p>Responsibilities:</p>
+<ul>
+<li>Revalidate the immutable preview</li>
+<li>Recheck market and risk state</li>
+<li>Submit Kite orders</li>
+<li>Attach tags and idempotency identifiers</li>
+<li>Persist order events before and after API calls</li>
+<li>Modify/cancel live orders</li>
+<li>Reconcile all partial fills</li>
+</ul>
+<h4 id="reconciliationservice">ReconciliationService<a class="headerlink" href="#reconciliationservice" title="Permanent link">&para;</a></h4>
+<p>Responsibilities:</p>
+<ul>
+<li>Reconcile Kite orders, trades and positions</li>
+<li>Detect missing or extra broker state</li>
+<li>Recover from process restart</li>
+<li>Mark unknown state for operator review</li>
+<li>Never guess a fill price or quantity</li>
+</ul>
+<h4 id="positionmonitorservice">PositionMonitorService<a class="headerlink" href="#positionmonitorservice" title="Permanent link">&para;</a></h4>
+<p>Responsibilities:</p>
+<ul>
+<li>Poll live quotes every 30 seconds or use KiteTicker</li>
+<li>Check TP</li>
+<li>Check SL</li>
+<li>Check trailing stop</li>
+<li>Check time and MTF exit rules</li>
+<li>Trigger the kill switch on a breach</li>
+<li>Exit live positions through Kite</li>
+</ul>
+<h3 id="62-managed-position-state">6.2 Managed Position State<a class="headerlink" href="#62-managed-position-state" title="Permanent link">&para;</a></h3>
+<p>The broker is the authoritative source for open quantities and average
+prices.</p>
+<p>Store TAFM lifecycle state separately:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>intent
+<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>  -&gt; VALIDATED
+<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>  -&gt; SUBMITTING
+<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>  -&gt; PARTIALLY_FILLED
+<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>  -&gt; OPEN
+<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a>  -&gt; MONITORING
+<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a>  -&gt; EXIT_SUBMITTING
+<a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a>  -&gt; EXITED
+<a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a>  -&gt; RECONCILIATION_REQUIRED
+<a id="__codelineno-15-10" name="__codelineno-15-10" href="#__codelineno-15-10"></a>  -&gt; CANCELLED
+<a id="__codelineno-15-11" name="__codelineno-15-11" href="#__codelineno-15-11"></a>  -&gt; FAILED
+</code></pre></div>
+<p>The engine should add terminal basket states for predictable failure handling:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>PARTIAL_ENTRY
+<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>  -&gt; RISK_RECHECK_FAILED
+<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>  -&gt; COMPENSATING_EXIT_SUBMITTED
+<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a>  -&gt; PARTIALLY_RECONCILED
+<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a>  -&gt; RECONCILIATION_REQUIRED
+<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a>
+<a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a>MONITORING
+<a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a>  -&gt; TELEMETRY_DEGRADED
+<a id="__codelineno-16-9" name="__codelineno-16-9" href="#__codelineno-16-9"></a>  -&gt; PROTECTIVE_ORDER_ACTIVE
+<a id="__codelineno-16-10" name="__codelineno-16-10" href="#__codelineno-16-10"></a>  -&gt; DISCONNECTED
+<a id="__codelineno-16-11" name="__codelineno-16-11" href="#__codelineno-16-11"></a>  -&gt; RECONCILED
+</code></pre></div>
+<p>Every transition must record:</p>
+<ul>
+<li>previous and next state</li>
+<li>intent ID and preview hash</li>
+<li>leg order ID</li>
+<li>broker status response</li>
+<li>fill quantity and average price</li>
+<li>quote timestamp</li>
+<li>margin snapshot</li>
+<li>risk snapshot</li>
+<li>compensation action</li>
+<li>repository epoch/version</li>
+</ul>
+<p>Legal transitions must be enforced in code and persisted in a state table.
+Arbitrary UI updates must be rejected.</p>
+<p>Store:</p>
+<ul>
+<li>Intent ID</li>
+<li>Preview hash</li>
+<li>Strategy snapshot</li>
+<li>Exchange</li>
+<li>Instrument</li>
+<li>Leg side</li>
+<li>Instrument token</li>
+<li>Quantity</li>
+<li>Entry price</li>
+<li>SL</li>
+<li>TP</li>
+<li>Kite order ID</li>
+<li>Broker status</li>
+<li>Fill quantity</li>
+<li>Average fill price</li>
+<li>Commission</li>
+<li>Entry/exit timestamps</li>
+<li>Reconciliation timestamp</li>
+<li>Error reason</li>
+<li>Exit reason</li>
+<li>Version</li>
+</ul>
+<hr />
+<h2 id="7-exact-kite-leg-mapping">7. Exact Kite Leg Mapping<a class="headerlink" href="#7-exact-kite-leg-mapping" title="Permanent link">&para;</a></h2>
+<p>An Optopsy strategy leg must map to one exact Kite instrument.</p>
+<p>Required mapping fields:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>exchange
+<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>underlying
+<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>tradingsymbol
+<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a>instrument_token
+<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a>expiry
+<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a>strike
+<a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a>option_type
+<a id="__codelineno-17-8" name="__codelineno-17-8" href="#__codelineno-17-8"></a>lot_size
+<a id="__codelineno-17-9" name="__codelineno-17-9" href="#__codelineno-17-9"></a>tick_size
+<a id="__codelineno-17-10" name="__codelineno-17-10" href="#__codelineno-17-10"></a>product
+</code></pre></div>
+<p>Resolution rules:</p>
+<ul>
+<li>NSE/BSE: exact active cash instrument or index cash context.</li>
+<li>NFO/BFO: exact active index or stock derivative instrument.</li>
+<li>MCX: exact active commodity future or option contract.</li>
+<li>CDS: exact active currency future or option contract.</li>
+<li>NCO and other broker-supported exchange segments: add only through a
+  segment-specific adapter after instrument, session and margin validation.</li>
+<li>Futures require expiry</li>
+<li>Options require expiry, strike and CE/PE</li>
+<li>Spot equities require exact NSE/BSE symbol</li>
+<li>Resolution must return one instrument</li>
+<li>Ambiguous or missing contracts are rejected</li>
+<li>Instrument tokens and lot sizes must be revalidated at execution</li>
+</ul>
+<p>The implementation must not maintain only static lot-size tables. The live
+instrument master is authoritative for:</p>
+<ul>
+<li>active/expired status</li>
+<li>tradingsymbol</li>
+<li>instrument token</li>
+<li>lot size</li>
+<li>tick size</li>
+<li>freeze quantity</li>
+<li>exchange segment</li>
+<li>expiry</li>
+<li>strike</li>
+<li>option/future type</li>
+<li>instrument class</li>
+</ul>
+<p>Static tables may support offline development and startup caching, but they
+must be invalidated by an authenticated Kite instrument master refresh.</p>
+<p>Quantity conversion:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>requested_lots &gt;= 1
+<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>quantity = lots * resolved_lot_size
+<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a>quantity must be a whole multiple of lot_size
+</code></pre></div>
+<p>The current strategy screenshot or stale UI chain must not determine an
+execution contract. Re-resolve at preview and submission.</p>
+<hr />
+<h2 id="8-live-risk-gate">8. Live Risk Gate<a class="headerlink" href="#8-live-risk-gate" title="Permanent link">&para;</a></h2>
+<p>Every submission must pass all of these server-side gates:</p>
+<table>
+<thead>
+<tr>
+<th>Gate</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Execution mode</td>
+<td>Live-only</td>
+</tr>
+<tr>
+<td>Market hours</td>
+<td>Exchange session open</td>
+</tr>
+<tr>
+<td>Kite session</td>
+<td>Fresh and authenticated</td>
+</tr>
+<tr>
+<td>Kill switch</td>
+<td>All three tiers off</td>
+</tr>
+<tr>
+<td>Contract</td>
+<td>Exact and active</td>
+</tr>
+<tr>
+<td>Quote</td>
+<td>Fresh, positive and finite</td>
+</tr>
+<tr>
+<td>Candle</td>
+<td>Fresh and internally coherent</td>
+</tr>
+<tr>
+<td>Scenario confidence</td>
+<td>&gt;= 60% where applicable</td>
+</tr>
+<tr>
+<td>R:R</td>
+<td>&gt;= 2.0</td>
+</tr>
+<tr>
+<td>SL distance</td>
+<td>&lt;= 3% of entry where applicable</td>
+</tr>
+<tr>
+<td>Position notional</td>
+<td>&lt;= 5% of opening capital</td>
+</tr>
+<tr>
+<td>Aggregate exposure</td>
+<td>&lt;= applicable configured exposure limit</td>
+</tr>
+<tr>
+<td>Daily loss</td>
+<td>&lt;= 2% of opening capital</td>
+</tr>
+<tr>
+<td>Margin</td>
+<td>Available</td>
+</tr>
+<tr>
+<td>Whole-lot quantity</td>
+<td>Positive</td>
+</tr>
+<tr>
+<td>Open-position conflict</td>
+<td>Reconciled</td>
+</tr>
+<tr>
+<td>Idempotency</td>
+<td>No duplicate submission</td>
+</tr>
+</tbody>
+</table>
+<p>Basket risk must be evaluated in addition to the table:</p>
+<table>
+<thead>
+<tr>
+<th>Risk dimension</th>
+<th>Required calculation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Maximum loss</td>
+<td>Broker-theoretical and strategy-theoretical max loss</td>
+</tr>
+<tr>
+<td>Margin</td>
+<td>Basket margin, available margin and post-order margin</td>
+</tr>
+<tr>
+<td>Aggregate delta</td>
+<td>Net and per-contract delta by lot</td>
+</tr>
+<tr>
+<td>Gamma</td>
+<td>Net gamma for short/long convexity risk</td>
+</tr>
+<tr>
+<td>Vega</td>
+<td>Net IV exposure</td>
+</tr>
+<tr>
+<td>Theta</td>
+<td>Intraday and overnight time decay</td>
+</tr>
+<tr>
+<td>Open exposure</td>
+<td>Existing positions plus the proposed basket</td>
+</tr>
+<tr>
+<td>Daily P&amp;L</td>
+<td>Realized plus broker-authoritative unrealized P&amp;L</td>
+</tr>
+<tr>
+<td>Event risk</td>
+<td>Expiry, economic event and exchange cutoff</td>
+</tr>
+<tr>
+<td>Quantity freeze</td>
+<td>Exchange freeze quantity and per-order limit</td>
+</tr>
+</tbody>
+</table>
+<p>The 5% position limit and 2% daily-loss limit are ceilings, not sufficient
+conditions. The basket must fail if:</p>
+<ul>
+<li>theoretical maximum loss exceeds the configured loss budget;</li>
+<li>available margin is insufficient;</li>
+<li>aggregate exposure exceeds the configured portfolio limit;</li>
+<li>any existing position conflicts with the strategy;</li>
+<li>the loss limit is non-determinable;</li>
+<li>a leg cannot be assigned a valid tick, lot or margin.</li>
+</ul>
+<p>The risk gate must run:</p>
+<ul>
+<li>When the preview is created</li>
+<li>Immediately before submission</li>
+<li>Before stop-loss or target modification</li>
+<li>Before an automated exit</li>
+<li>After a reconnect or startup reconciliation</li>
+</ul>
+<p>An error must block submission. The UI must return the exact failed gate
+and reason code.</p>
+<p>Live mode must also check both the local Redis kill-switch key and the
+on-disk kill-switch file after process restart.</p>
+<hr />
+<h2 id="9-one-click-execution-policy">9. One-Click Execution Policy<a class="headerlink" href="#9-one-click-execution-policy" title="Permanent link">&para;</a></h2>
+<p>One-click means one authorized click submits a prevalidated plan. It does
+not mean that the UI bypasses server validation.</p>
+<p>Required behavior:</p>
+<ol>
+<li>The UI sends an intent ID and idempotency key.</li>
+<li>The server reloads the immutable plan.</li>
+<li>The server verifies no plan mutation occurred.</li>
+<li>The server rechecks contracts and market freshness.</li>
+<li>The server rechecks risk and margin.</li>
+<li>The server submits the legs.</li>
+<li>The UI receives order IDs and broker statuses.</li>
+<li>The UI polls reconciliation status.</li>
+</ol>
+<p>Do not implement a local <code>confirm()</code> that merely closes a modal and trusts
+frontend values.</p>
+<p>For higher-risk basket types, TAFM should support an optional dual confirmation:</p>
+<ul>
+<li>First click: preview</li>
+<li>Second click: execute</li>
+</ul>
+<p>But no separate paper mode should exist.</p>
+<p>The final live submit endpoint must require an authenticated operator session
+and a live execution scope.</p>
+<hr />
+<h2 id="10-kite-integration">10. Kite Integration<a class="headerlink" href="#10-kite-integration" title="Permanent link">&para;</a></h2>
+<h3 id="101-authentication">10.1 Authentication<a class="headerlink" href="#101-authentication" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Keep the existing Kite OAuth/session flow.</li>
+<li>Persist access token securely outside source code.</li>
+<li>Monitor token age and show re-login state in the UI.</li>
+<li>On expiry, block execution and return <code>KITE_SESSION_EXPIRED</code>.</li>
+<li>Never keep an API secret in React.</li>
+</ul>
+<p>The access token and refresh/session state must be redacted and protected.
+The current <code>.env</code>-based access-token persistence may be suitable for a
+single workstation prototype, but a production process should use an
+encrypted secret store or approved operating-system credential mechanism.</p>
+<h3 id="102-order-operations">10.2 Order Operations<a class="headerlink" href="#102-order-operations" title="Permanent link">&para;</a></h3>
+<p>The order service must support:</p>
+<ul>
+<li>Place</li>
+<li>Modify</li>
+<li>Cancel</li>
+<li>Exit</li>
+<li>Cancel all related leg orders</li>
+<li>Tail/trigger order creation</li>
+<li>Retry within explicit state and idempotency boundaries</li>
+</ul>
+<p>Use Kite order tags or metadata where available.</p>
+<p>Before submission, use:</p>
+<ul>
+<li><code>basket_order_margins()</code> for an exchange basket margin estimate.</li>
+<li><code>order_margins()</code> for individual margin checks when available.</li>
+<li>Account margin endpoints for available cash and segment margin.</li>
+</ul>
+<p>These APIs are for margin calculation and individual basket placement
+planning. They do not guarantee that a set of individually submitted orders
+will fill as an atomic strategy. The state machine and reconciliation service
+remain mandatory.</p>
+<p>Every API call must be:</p>
+<ul>
+<li>Logged</li>
+<li>Retrievable by intent ID</li>
+<li>Timestamped</li>
+<li>Tagged with request ID</li>
+<li>Linked to the preview hash</li>
+</ul>
+<h3 id="103-kiteticker">10.3 KiteTicker<a class="headerlink" href="#103-kiteticker" title="Permanent link">&para;</a></h3>
+<p>Add a bounded KiteTicker manager for:</p>
+<ul>
+<li>Live position monitoring</li>
+<li>Fast quote updates</li>
+<li>Reconnect handling</li>
+<li>Subscription deduplication</li>
+<li>Stale-quote detection</li>
+</ul>
+<p>The REST quote endpoint remains a validation fallback.</p>
+<p>On disconnect:</p>
+<ul>
+<li>Stop new entries immediately</li>
+<li>Do not present the monitor as fail-safe</li>
+<li>Reconcile broker-side protective orders through REST</li>
+<li>Activate a reconnect state</li>
+<li>Mark intent as <code>RECONCILIATION_REQUIRED</code></li>
+<li>Revalidate through REST quote and portfolio APIs</li>
+</ul>
+<p>The system may use REST for reconciliation and for a manually confirmed
+broker action. It must not continue automated entry or exit decisions solely
+from stale process state.</p>
+<h3 id="104-order-response-handling">10.4 Order Response Handling<a class="headerlink" href="#104-order-response-handling" title="Permanent link">&para;</a></h3>
+<p>Never treat an order accepted by Kite as filled.</p>
+<p>Terminal statuses should come from:</p>
+<ul>
+<li>Kite order history</li>
+<li>Kite executions</li>
+<li>Kite positions</li>
+</ul>
+<p>Partial fills require a leg-level reconciliation result.</p>
+<p>For an unhedged basket:</p>
+<ul>
+<li>Open or filled legs may require an immediate hedge or cancel action</li>
+<li>Risk exposure must be recalculated</li>
+<li>The UI must show <code>PARTIAL</code> with exact broker quantities</li>
+<li>The system must not wait silently or invent a net position</li>
+</ul>
+<p>The submission worker must implement:</p>
+<ul>
+<li>local transaction lock and idempotency key</li>
+<li>deterministic tag format within Kite's tag limit</li>
+<li>no blind retries after an ambiguous place-order response</li>
+<li>order-history and trade-history reconciliation before retry</li>
+<li>cancel all unfilled remaining entry legs on compensation</li>
+<li>close or hedge filled legs where the target basket risk is no longer valid</li>
+<li>persist the final compensated state with broker evidence</li>
+</ul>
+<hr />
+<h2 id="11-exit-and-position-monitoring">11. Exit and Position Monitoring<a class="headerlink" href="#11-exit-and-position-monitoring" title="Permanent link">&para;</a></h2>
+<p>The live monitor must support:</p>
+<ul>
+<li>Stop-loss</li>
+<li>Take-profit</li>
+<li>Trailing stop</li>
+<li>Time decay</li>
+<li>MTF reversal</li>
+<li>Expiry cutoff</li>
+<li>Max hold period</li>
+<li>Manual exit</li>
+<li>Kill-switch exit</li>
+<li>Basket-level exit</li>
+<li>Single-leg close</li>
+<li>Multi-leg close</li>
+</ul>
+<p>Exit logic must use broker-authoritative positions and fresh quotes.</p>
+<p>Where permitted by the exchange and broker, place or maintain a
+broker/exchange-side protective order for the live basket or position.
+The application monitor is secondary. It must not be the only protection
+mechanism.</p>
+<p>Protective order rules:</p>
+<ul>
+<li>OCO/linked behavior must be modeled explicitly because Kite GTT/SL
+  support and segment eligibility may differ.</li>
+<li>A local trailing stop must not be represented as a protected broker
+  position until a server call confirms it.</li>
+<li>GTT or other trigger state must be reconciled after restart.</li>
+<li>Automatic exit must stop if broker/position state is contradictory.</li>
+<li>Kill-switch exit must remain independent of UI availability.</li>
+</ul>
+<p>Before a stop or target exit:</p>
+<ol>
+<li>Resolve the position contract.</li>
+<li>Recheck the kill switch.</li>
+<li>Recheck quote freshness.</li>
+<li>Recheck quantity and side.</li>
+<li>Recheck idempotency.</li>
+<li>Submit closing orders.</li>
+<li>Reconcile exits.</li>
+</ol>
+<p>On kill switch:</p>
+<ul>
+<li>Block all new entries.</li>
+<li>Cancel all open entry orders.</li>
+<li>Submit closing exits for reconciled open positions.</li>
+<li>Mark unknown states for manual reconciliation.</li>
+</ul>
+<p>The kill-switch action must never depend on UI availability.</p>
+<hr />
+<h2 id="12-api-contract">12. API Contract<a class="headerlink" href="#12-api-contract" title="Permanent link">&para;</a></h2>
+<h3 id="121-optopsy-routes">12.1 Optopsy Routes<a class="headerlink" href="#121-optopsy-routes" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>POST /api/optopsy/backtest
+<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>GET  /api/optopsy/backtests/{job_id}
+<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a>
+<a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a>POST /api/optopsy/simulate
+<a id="__codelineno-19-5" name="__codelineno-19-5" href="#__codelineno-19-5"></a>GET  /api/optopsy/simulations/{job_id}
+</code></pre></div>
+<p>Backtest/simulation routes should use strict Pydantic schemas and return
+job IDs for long-running work.</p>
+<h3 id="122-live-preview-and-execution-routes">12.2 Live Preview and Execution Routes<a class="headerlink" href="#122-live-preview-and-execution-routes" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>POST /api/live/trade-preview
+<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>POST /api/live/execute
+<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a>GET  /api/live/intents/{intent_id}
+<a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a>POST /api/live/intents/{intent_id}/cancel
+<a id="__codelineno-20-5" name="__codelineno-20-5" href="#__codelineno-20-5"></a>POST /api/live/intents/{intent_id}/exit
+<a id="__codelineno-20-6" name="__codelineno-20-6" href="#__codelineno-20-6"></a>GET  /api/live/intents
+<a id="__codelineno-20-7" name="__codelineno-20-7" href="#__codelineno-20-7"></a>GET  /api/live/reconciliation
+</code></pre></div>
+<p>All live routes must return a stable envelope:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a><span class="p">{</span>
+<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a><span class="w">  </span><span class="nt">&quot;intent_id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;uuid&quot;</span><span class="p">,</span>
+<a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a><span class="w">  </span><span class="nt">&quot;status&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;VALIDATED&quot;</span><span class="p">,</span>
+<a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a><span class="w">  </span><span class="nt">&quot;data&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{},</span>
+<a id="__codelineno-21-5" name="__codelineno-21-5" href="#__codelineno-21-5"></a><span class="w">  </span><span class="nt">&quot;risk&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{},</span>
+<a id="__codelineno-21-6" name="__codelineno-21-6" href="#__codelineno-21-6"></a><span class="w">  </span><span class="nt">&quot;broker&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{},</span>
+<a id="__codelineno-21-7" name="__codelineno-21-7" href="#__codelineno-21-7"></a><span class="w">  </span><span class="nt">&quot;errors&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[]</span>
+<a id="__codelineno-21-8" name="__codelineno-21-8" href="#__codelineno-21-8"></a><span class="p">}</span>
+</code></pre></div>
+<h3 id="123-strict-request-principles">12.3 Strict Request Principles<a class="headerlink" href="#123-strict-request-principles" title="Permanent link">&para;</a></h3>
+<p>Live preview/execution requests must:</p>
+<ul>
+<li>Accept only exchange, underlying, strategy, contract identity,
+  lots, order type and idempotency key</li>
+<li>Reject caller-supplied entry, SL, TP or ATR values</li>
+<li>Reject unknown JSON fields</li>
+<li>Reject bools for numeric fields</li>
+<li>Reject stale or ambiguous contract references</li>
+<li>Validate every string length and enum</li>
+</ul>
+<p>Live execution must use a server-produced preview ID and preview hash.
+The request must not accept an independently constructed order payload.</p>
+<h3 id="124-broker-mutation-envelope">12.4 Broker Mutation Envelope<a class="headerlink" href="#124-broker-mutation-envelope" title="Permanent link">&para;</a></h3>
+<p>Every broker mutation result must include:</p>
+<ul>
+<li>Submitted count</li>
+<li>Modified count</li>
+<li>Cancelled count</li>
+<li>Kite order IDs</li>
+<li>Broker status</li>
+<li>Reconciliation status</li>
+</ul>
+<p>Mutation failures must return typed errors, not generic HTTP 500 responses.</p>
+<hr />
+<h2 id="13-ui-architecture">13. UI Architecture<a class="headerlink" href="#13-ui-architecture" title="Permanent link">&para;</a></h2>
+<h3 id="131-stores">13.1 Stores<a class="headerlink" href="#131-stores" title="Permanent link">&para;</a></h3>
+<p>Add:</p>
+<ul>
+<li><code>optopsyStore.js</code> for backtest/simulation state</li>
+<li><code>liveExecutionStore.js</code> for preview, intents and reconciliation</li>
+</ul>
+<p>Remove paper-store dependencies from execution pages.</p>
+<h3 id="132-services">13.2 Services<a class="headerlink" href="#132-services" title="Permanent link">&para;</a></h3>
+<p>All calls remain in <code>trading_ui/src/services/api.js</code>.</p>
+<p>Required exports:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a>runOptopsyBacktest
+<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a>getOptopsyBacktest
+<a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a>runOptopsySimulation
+<a id="__codelineno-22-4" name="__codelineno-22-4" href="#__codelineno-22-4"></a>getOptopsySimulation
+<a id="__codelineno-22-5" name="__codelineno-22-5" href="#__codelineno-22-5"></a>createLiveTradePreview
+<a id="__codelineno-22-6" name="__codelineno-22-6" href="#__codelineno-22-6"></a>executeLiveTrade
+<a id="__codelineno-22-7" name="__codelineno-22-7" href="#__codelineno-22-7"></a>fetchLiveIntent
+<a id="__codelineno-22-8" name="__codelineno-22-8" href="#__codelineno-22-8"></a>cancelLiveIntent
+<a id="__codelineno-22-9" name="__codelineno-22-9" href="#__codelineno-22-9"></a>exitLiveIntent
+<a id="__codelineno-22-10" name="__codelineno-22-10" href="#__codelineno-22-10"></a>fetchLiveReconciliation
+</code></pre></div>
+<h3 id="133-components">13.3 Components<a class="headerlink" href="#133-components" title="Permanent link">&para;</a></h3>
+<p>Create under <code>trading_ui/src/features/optopsy/</code>:</p>
+<ul>
+<li>Strategy parameters form</li>
+<li>Contract selector</li>
+<li>Delta/DTE controls</li>
+<li>Live preview board</li>
+<li>Historical trade table</li>
+<li>Equity chart</li>
+<li>Risk gates table</li>
+<li>One-click execution control</li>
+<li>Position reconciliation panel</li>
+</ul>
+<p>No raw broker mutation method should exist in the React broker adapter.
+The existing read-only TradingView broker adapter must be replaced or
+explicitly isolated if TradingView Trading Platform is licensed later.</p>
+<hr />
+<h2 id="14-security">14. Security<a class="headerlink" href="#14-security" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Never expose Kite API secret or access token to the browser.</li>
+<li>Use HttpOnly authenticated operator sessions for live execution.</li>
+<li>Require a live execution scope for submit, modify and cancel endpoints.</li>
+<li>Rate-limit live execution.</li>
+<li>Use idempotency keys with immutable preview hashes.</li>
+<li>Reject cross-site or stale operator sessions.</li>
+<li>Redact tokens and secrets from logs.</li>
+<li>Pin all Kite SDK and Optopsy dependency versions.</li>
+<li>Encrypt database secrets and credential storage according to deployment
+  requirements.</li>
+<li>Keep kill-switch controls outside the normal UI action path.</li>
+<li>Do not let the LLM, Pine code or TradingView webhook submit an order.</li>
+</ul>
+<p>The LLM and webhooks may generate or support analysis, but only the live
+execution service may submit Kite orders.</p>
+<hr />
+<h2 id="15-persistence">15. Persistence<a class="headerlink" href="#15-persistence" title="Permanent link">&para;</a></h2>
+<p>Use the existing TimescaleDB/SQL backend for:</p>
+<ul>
+<li>Live intents</li>
+<li>Live intent legs</li>
+<li>Broker order events</li>
+<li>Broker execution events</li>
+<li>Broker position snapshots</li>
+<li>Trade lifecycle transitions</li>
+<li>Preview snapshots</li>
+<li>Reconciliation results</li>
+<li>Kill-switch audit events</li>
+<li>Execution errors</li>
+</ul>
+<p>Do not use JSON as the broker position authority.</p>
+<p>Use durable execution infrastructure:</p>
+<ul>
+<li>PostgreSQL/TimescaleDB transaction tables for intent and leg state</li>
+<li>append-only broker order and execution events</li>
+<li>transactional outbox for order worker jobs</li>
+<li>database lock or Redis lease for each intent</li>
+<li>idempotency unique constraint</li>
+<li>reconciliation worker lease</li>
+<li>no broker-submission state in process-only Python lists</li>
+<li>no in-memory-only backtest jobs for live execution</li>
+</ul>
+<p>The database must enforce:</p>
+<ul>
+<li>Immutable preview hash</li>
+<li>Unique idempotency key</li>
+<li>Unique intent ID</li>
+<li>One owner per reconciliation job</li>
+<li>Legal state transitions</li>
+<li>Append-only order events</li>
+<li>Stored source strategy and parameters</li>
+<li>Stored complete Kite response</li>
+</ul>
+<hr />
+<h2 id="16-observability">16. Observability<a class="headerlink" href="#16-observability" title="Permanent link">&para;</a></h2>
+<p>Log structured events:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>live_preview_created
+<a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a>live_risk_gate_failed
+<a id="__codelineno-23-3" name="__codelineno-23-3" href="#__codelineno-23-3"></a>live_submit_requested
+<a id="__codelineno-23-4" name="__codelineno-23-4" href="#__codelineno-23-4"></a>kite_order_submitted
+<a id="__codelineno-23-5" name="__codelineno-23-5" href="#__codelineno-23-5"></a>kite_order_modified
+<a id="__codelineno-23-6" name="__codelineno-23-6" href="#__codelineno-23-6"></a>kite_order_cancelled
+<a id="__codelineno-23-7" name="__codelineno-23-7" href="#__codelineno-23-7"></a>kite_order_filled
+<a id="__codelineno-23-8" name="__codelineno-23-8" href="#__codelineno-23-8"></a>kite_position_reconciled
+<a id="__codelineno-23-9" name="__codelineno-23-9" href="#__codelineno-23-9"></a>live_exit_requested
+<a id="__codelineno-23-10" name="__codelineno-23-10" href="#__codelineno-23-10"></a>live_exit_filled
+<a id="__codelineno-23-11" name="__codelineno-23-11" href="#__codelineno-23-11"></a>kill_switch_activated
+<a id="__codelineno-23-12" name="__codelineno-23-12" href="#__codelineno-23-12"></a>reconciliation_required
+<a id="__codelineno-23-13" name="__codelineno-23-13" href="#__codelineno-23-13"></a>kite_session_expired
+</code></pre></div>
+<p>Expose bounded operational metrics:</p>
+<ul>
+<li>Active intents</li>
+<li>Reconciliation lag</li>
+<li>Fill success</li>
+<li>Fill delay</li>
+<li>Partial-fill count</li>
+<li>Rejected order count</li>
+<li>Kill-switch state</li>
+<li>Kite session age</li>
+<li>Daily P&amp;L</li>
+<li>Open notional</li>
+<li>Margin utilization</li>
+</ul>
+<p>Do not log full API secrets or access tokens.</p>
+<hr />
+<h2 id="17-migration-sequence">17. Migration Sequence<a class="headerlink" href="#17-migration-sequence" title="Permanent link">&para;</a></h2>
+<h3 id="phase-0-architecture-gate">Phase 0 — Architecture gate<a class="headerlink" href="#phase-0-architecture-gate" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Confirm Kite API, exchange and app permissions for each supported segment.</li>
+<li>Confirm operator authorization and logging requirements.</li>
+<li>Choose one canonical FastAPI entrypoint.</li>
+<li>Remove process-global cross-router service dependencies.</li>
+<li>Create the database schema and transactional outbox.</li>
+<li>Define the live kill-switch operations and manual recovery procedure.</li>
+<li>Add source and environment guards that prevent live submission while
+  paper-only code or a missing broker configuration remains active.</li>
+</ul>
+<h3 id="phase-1-contract-and-provider-boundary">Phase 1 — Contract and provider boundary<a class="headerlink" href="#phase-1-contract-and-provider-boundary" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Add Optopsy to the TAFM backend environment.</li>
+<li>Create the Optopsy adapter and strict strategy schema.</li>
+<li>Implement a historical underlying and historical option-chain provider
+  abstraction.</li>
+<li>Implement Kite instrument-master/provider caches.</li>
+<li>Implement NSE/BSE/NFO/BFO/MCX/CDS segment adapters.</li>
+<li>Serialize raw trades and simulator results.</li>
+<li>Replace the Simulate placeholder with Optopsy results.</li>
+<li>Add end-to-end tests using local sample data.</li>
+</ul>
+<h3 id="phase-2-live-preview">Phase 2 — Live preview<a class="headerlink" href="#phase-2-live-preview" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Implement exact NSE/BSE/NFO/BFO/MCX/CDS contract resolution.</li>
+<li>Use Kite instrument master data for lot, tick, expiry and freeze quantity.</li>
+<li>Implement fresh quote/depth/candle validation.</li>
+<li>Implement margin, maximum-loss and basket-Greek validation.</li>
+<li>Implement target feasibility and signed leg P&amp;L.</li>
+<li>Implement immutable live preview IDs and hashes.</li>
+<li>Remove all paper preview language from the UI.</li>
+</ul>
+<h3 id="phase-3-live-order-service">Phase 3 — Live order service<a class="headerlink" href="#phase-3-live-order-service" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Re-enable <code>KiteOrderManager.place_order()</code> or replace it with a dedicated
+  <code>LiveOrderService</code>.</li>
+<li>Remove <code>PAPER_TRADING</code> from execution behavior.</li>
+<li>Consolidate legacy <code>src/api.py</code>, <code>src/api/app.py</code> and <code>src/ui_api.py</code>
+  startup behavior into one canonical FastAPI app.</li>
+<li>Add idempotent leg submission.</li>
+<li>Persist every broker API request and response.</li>
+<li>Implement compensation policy and partial-fill state.</li>
+<li>Implement ambiguous-response reconciliation before blind retry.</li>
+<li>Add modify/cancel/exit endpoints.</li>
+<li>Add one-click UI execution.</li>
+</ul>
+<h3 id="phase-4-position-and-order-reconciliation">Phase 4 — Position and order reconciliation<a class="headerlink" href="#phase-4-position-and-order-reconciliation" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Reconcile Kite orders, executions and positions at startup.</li>
+<li>Add database lifecycle state.</li>
+<li>Detect partial fills and unknown positions.</li>
+<li>Add manual and automated live exit flows.</li>
+<li>Add startup recovery and reconnect handling.</li>
+<li>Add broker-native protective-order reconciliation.</li>
+</ul>
+<h3 id="phase-5-real-time-monitoring">Phase 5 — Real-time monitoring<a class="headerlink" href="#phase-5-real-time-monitoring" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Implement KiteTicker with fail-closed semantics.</li>
+<li>Use REST only for validation, reconciliation and explicit/manual fallback.</li>
+<li>Add live SL/TP and trailing exits.</li>
+<li>Add kill-switch exit action.</li>
+<li>Add live equity and P&amp;L monitor.</li>
+<li>Add market-session controls.</li>
+</ul>
+<h3 id="phase-6-remove-paper-and-analysis-only-artifacts">Phase 6 — Remove paper and analysis-only artifacts<a class="headerlink" href="#phase-6-remove-paper-and-analysis-only-artifacts" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Remove paper environment variables.</li>
+<li>Remove paper store and paper routes.</li>
+<li>Remove paper-ledger repositories and UI routes.</li>
+<li>Remove paper-only options review paths.</li>
+<li>Remove read-only broker mutation claims.</li>
+<li>Update instructions and docs to live-only.</li>
+</ul>
+<p>This phase must be validated by source searches and tests. Any remaining
+paper or broker-mutation blocker must be intentional migration residue,
+not a hidden runtime branch.</p>
+<h3 id="phase-7-controlled-release">Phase 7 — Controlled release<a class="headerlink" href="#phase-7-controlled-release" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Complete broker/exchange approval and operator authorization.</li>
+<li>Run only in a controlled market session.</li>
+<li>Use small lot sizes.</li>
+<li>Require a kill switch that is externally visible.</li>
+<li>Use shadow/replay validation and a provider-approved test environment
+  only when such an environment exists. It must not be presented as live
+  paper trading.</li>
+<li>Perform the first live order at one lot only, if risk and exchange
+  rules permit.</li>
+<li>Validate one-leg and multi-leg fill behavior.</li>
+<li>Validate cancellation and partial fills.</li>
+<li>Validate restart/reconnect/reconciliation.</li>
+<li>Enable expanded live use only after audit.</li>
+</ul>
+<hr />
+<h2 id="18-file-level-target-changes">18. File-Level Target Changes<a class="headerlink" href="#18-file-level-target-changes" title="Permanent link">&para;</a></h2>
+<h3 id="backend">Backend<a class="headerlink" href="#backend" title="Permanent link">&para;</a></h3>
+<p>Add:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a>trading_bot/src/api/routers/optopsy.py
+<a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a>trading_bot/src/api/routers/live_execution.py
+<a id="__codelineno-24-3" name="__codelineno-24-3" href="#__codelineno-24-3"></a>trading_bot/src/services/optopsy_adapter.py
+<a id="__codelineno-24-4" name="__codelineno-24-4" href="#__codelineno-24-4"></a>trading_bot/src/services/trade_plan_builder.py
+<a id="__codelineno-24-5" name="__codelineno-24-5" href="#__codelineno-24-5"></a>trading_bot/src/services/live_order_service.py
+<a id="__codelineno-24-6" name="__codelineno-24-6" href="#__codelineno-24-6"></a>trading_bot/src/services/reconciliation_service.py
+<a id="__codelineno-24-7" name="__codelineno-24-7" href="#__codelineno-24-7"></a>trading_bot/src/services/position_monitor_service.py
+<a id="__codelineno-24-8" name="__codelineno-24-8" href="#__codelineno-24-8"></a>trading_bot/src/domain/trade_plan.py
+<a id="__codelineno-24-9" name="__codelineno-24-9" href="#__codelineno-24-9"></a>trading_bot/src/domain/live_intent.py
+<a id="__codelineno-24-10" name="__codelineno-24-10" href="#__codelineno-24-10"></a>trading_bot/src/tools/kite_ticker_manager.py
+<a id="__codelineno-24-11" name="__codelineno-24-11" href="#__codelineno-24-11"></a>trading_bot/tests/test_optopsy_adapter.py
+<a id="__codelineno-24-12" name="__codelineno-24-12" href="#__codelineno-24-12"></a>trading_bot/tests/test_trade_plan_builder.py
+<a id="__codelineno-24-13" name="__codelineno-24-13" href="#__codelineno-24-13"></a>trading_bot/tests/test_live_order_service.py
+<a id="__codelineno-24-14" name="__codelineno-24-14" href="#__codelineno-24-14"></a>trading_bot/tests/test_reconciliation_service.py
+<a id="__codelineno-24-15" name="__codelineno-24-15" href="#__codelineno-24-15"></a>trading_bot/tests/test_live_execution_router.py
+</code></pre></div>
+<p>Rework or remove:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a>trading_bot/src/tools/kite_tools.py
+<a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a>trading_bot/src/utils/risk_manager.py
+<a id="__codelineno-25-3" name="__codelineno-25-3" href="#__codelineno-25-3"></a>trading_bot/src/utils/paper_lifecycle.py
+<a id="__codelineno-25-4" name="__codelineno-25-4" href="#__codelineno-25-4"></a>trading_bot/src/utils/paper_position_repository.py
+<a id="__codelineno-25-5" name="__codelineno-25-5" href="#__codelineno-25-5"></a>trading_bot/src/api/routers/paper.py
+<a id="__codelineno-25-6" name="__codelineno-25-6" href="#__codelineno-25-6"></a>trading_bot/src/api/routers/option_reviews.py
+<a id="__codelineno-25-7" name="__codelineno-25-7" href="#__codelineno-25-7"></a>trading_bot/src/api/dependencies.py
+<a id="__codelineno-25-8" name="__codelineno-25-8" href="#__codelineno-25-8"></a>trading_bot/src/main.py
+<a id="__codelineno-25-9" name="__codelineno-25-9" href="#__codelineno-25-9"></a>trading_bot/src/ui_api.py
+<a id="__codelineno-25-10" name="__codelineno-25-10" href="#__codelineno-25-10"></a>trading_bot/src/api.py
+</code></pre></div>
+<h3 id="frontend">Frontend<a class="headerlink" href="#frontend" title="Permanent link">&para;</a></h3>
+<p>Add or rework:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a>trading_ui/src/pages/Simulate.jsx
+<a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a>trading_ui/src/features/optopsy/
+<a id="__codelineno-26-3" name="__codelineno-26-3" href="#__codelineno-26-3"></a>trading_ui/src/features/live-execution/
+<a id="__codelineno-26-4" name="__codelineno-26-4" href="#__codelineno-26-4"></a>trading_ui/src/store/optopsyStore.js
+<a id="__codelineno-26-5" name="__codelineno-26-5" href="#__codelineno-26-5"></a>trading_ui/src/store/liveExecutionStore.js
+<a id="__codelineno-26-6" name="__codelineno-26-6" href="#__codelineno-26-6"></a>trading_ui/src/services/api.js
+</code></pre></div>
+<p>Remove or stop mounting:</p>
+<ul>
+<li>Paper lifecycle workspace</li>
+<li>Paper store routes</li>
+<li>Read-only <code>APPROVED_FOR_PAPER</code> execution claims</li>
+<li>Options confirmation flows that create review-only intents</li>
+</ul>
+<hr />
+<h2 id="19-test-strategy">19. Test Strategy<a class="headerlink" href="#19-test-strategy" title="Permanent link">&para;</a></h2>
+<h3 id="unit-tests">Unit Tests<a class="headerlink" href="#unit-tests" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Optopsy adapter data normalization</li>
+<li>Strategy parameter serialization</li>
+<li>Contract resolution</li>
+<li>Lot rounding</li>
+<li>Whole-lot quantity validation</li>
+<li>R:R tick rounding</li>
+<li>Kill-switch state</li>
+<li>Idempotency collision</li>
+<li>Live state transition rules</li>
+<li>Partial-fill reconciliation</li>
+<li>Stale quote rejection</li>
+<li>Missing margin rejection</li>
+<li>Multi-leg quantity mapping</li>
+</ul>
+<h3 id="integration-tests">Integration Tests<a class="headerlink" href="#integration-tests" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Kite authentication and session expiry</li>
+<li>Kite quote/option-chain integration</li>
+<li>Historical backtest job</li>
+<li>Live preview</li>
+<li>Live execution</li>
+<li>Order modification</li>
+<li>Order cancellation</li>
+<li>Position reconciliation</li>
+<li>Basket partial fill</li>
+<li>Restart/reconnect recovery</li>
+<li>Kill-switch entry and exit</li>
+</ul>
+<h3 id="ui-tests">UI Tests<a class="headerlink" href="#ui-tests" title="Permanent link">&para;</a></h3>
+<ul>
+<li>One-click execution request shape</li>
+<li>Preview hash/idempotency propagation</li>
+<li>Live status rendering</li>
+<li>Partial-fill rendering</li>
+<li>Reconciliation-required rendering</li>
+<li>Session expiry rendering</li>
+<li>Kill-switch state rendering</li>
+<li>No paper controls in live UI</li>
+</ul>
+<h3 id="safety-tests">Safety Tests<a class="headerlink" href="#safety-tests" title="Permanent link">&para;</a></h3>
+<p>Run these as release gates:</p>
+<ul>
+<li>Stale quote blocks submission.</li>
+<li>Stale candle blocks submission.</li>
+<li>Ambiguous contract blocks submission.</li>
+<li>Duplicate idempotency key returns original result.</li>
+<li>Kill switch blocks entry and exit submission only according to the exit
+  policy; kill-switch exit action must remain available.</li>
+<li>Daily-loss breach blocks new entries.</li>
+<li>5% notional breach blocks entry.</li>
+<li>Insufficient margin blocks entry.</li>
+<li>Process restart reconciles existing Kite orders.</li>
+<li>Kite disconnect prevents fail-open execution.</li>
+<li>Zero/negative quantity blocks submission.</li>
+<li>Partial fills are not marked fully OPEN.</li>
+<li>UI values cannot override server-derived entry/SL/TP.</li>
+<li>Signed leg P&amp;L works for debit, credit and ratio baskets.</li>
+<li>Historical option-chain provider data is reproducible and timestamped.</li>
+<li>NSE, BSE, NFO, BFO, MCX and CDS adapters reject unsupported or ambiguous
+  contracts.</li>
+</ul>
+<hr />
+<h2 id="20-explicitly-removed-concepts">20. Explicitly Removed Concepts<a class="headerlink" href="#20-explicitly-removed-concepts" title="Permanent link">&para;</a></h2>
+<p>The final target must not include:</p>
+<ul>
+<li><code>PAPER_TRADING</code></li>
+<li>Internal paper position states</li>
+<li>Paper operator sessions</li>
+<li>Paper-only option review intents</li>
+<li>Broker mutation counts that remain permanently zero</li>
+<li>Simulated order IDs presented as live fills</li>
+<li>LLM-generated execution permission</li>
+<li>Pine-script-generated execution permission</li>
+<li>Direct UI-to-broker mutation</li>
+<li>Mock success after a Kite API failure</li>
+</ul>
+<p>Paper code may remain temporarily during migration, but it must not remain
+as an execution branch in the released live architecture.</p>
+<hr />
+<h2 id="21-completion-definition">21. Completion Definition<a class="headerlink" href="#21-completion-definition" title="Permanent link">&para;</a></h2>
+<p>The live architecture is complete only when:</p>
+<ol>
+<li>Optopsy runs from TAFM backend routes.</li>
+<li>TAFM UI can configure and run historical/simulation results.</li>
+<li>TAFM UI can preview exact live option legs.</li>
+<li>Server derives and revalidates contract, quantity, margin and risk.</li>
+<li>One-click live execution submits only through Kite.</li>
+<li>Every order has an intent and idempotency key.</li>
+<li>Partial fills and rejected legs are reconciled.</li>
+<li>Existing positions are recovered after restart.</li>
+<li>Kill switch and daily-loss limits block new entries.</li>
+<li>SL/TP/trailing/time/kill-switch exits operate against live positions.</li>
+<li>Paper routes and stores are absent.</li>
+<li>Broker mutation endpoints are live-enabled and audited.</li>
+<li>UI and backend tests pass for success and fail-safe states.</li>
+<li>One canonical FastAPI app owns the Kite session and live execution flow.</li>
+<li>Every supported segment has a contract, session, margin and order adapter.</li>
+<li>Broker/exchange approval and operator controls are documented and enabled.</li>
+<li>The segment coverage matrix is implemented and tested, not only documented.</li>
+<li>A strategy cannot be enabled for a segment without validated historical
+    and live data for that segment.</li>
+<li>Broker-native or exchange-native protective behavior is available or
+    the system blocks entry for that segment.</li>
+</ol>
+<hr />
+<h2 id="21a-release-gates">21A. Release Gates<a class="headerlink" href="#21a-release-gates" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Gate</th>
+<th>Required evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>G0 — Design and compliance</td>
+<td>Canonical app, operator scope, broker permissions and kill-switch procedure</td>
+</tr>
+<tr>
+<td>G1 — Contract data</td>
+<td>Exact instrument resolution for all enabled segments</td>
+</tr>
+<tr>
+<td>G1 — Historical data</td>
+<td>Timestamped chain/underlying provider and provider gap report</td>
+</tr>
+<tr>
+<td>G2 — Strategy</td>
+<td>Walk-forward, out-of-sample and 25-point feasibility tests</td>
+</tr>
+<tr>
+<td>G2 — Risk</td>
+<td>Basket margin, Greeks, maximum loss, daily loss and exposure tests</td>
+</tr>
+<tr>
+<td>G3 — Execution</td>
+<td>Idempotency, ambiguity, partial fill and compensation tests</td>
+</tr>
+<tr>
+<td>G4 — Reconciliation</td>
+<td>Restart, Kite disconnect and protective-order recovery tests</td>
+</tr>
+<tr>
+<td>G5 — Controlled live</td>
+<td>One lot, one segment, one strategy, visible kill switch</td>
+</tr>
+<tr>
+<td>G6 — Production expansion</td>
+<td>Expanded strategy/segment only after audit and stability</td>
+</tr>
+</tbody>
+</table>
+<p>The system must remain blocked below G5. G5 does not become G6 without
+positive live reconciliation, fill-quality evidence and operator sign-off.</p>
+<hr />
+<h2 id="22-relationship-to-existing-plans">22. Relationship to Existing Plans<a class="headerlink" href="#22-relationship-to-existing-plans" title="Permanent link">&para;</a></h2>
+<p>This live architecture supersedes the analysis-only and PAPER-ledger
+execution sections of:</p>
+<ul>
+<li><a href="../DERIVATIVE_TRADING_AGENT_PLAN/">DERIVATIVE_TRADING_AGENT_PLAN.md</a></li>
+<li><a href="../ALGO_ENGINE_DESIGN/">ALGO_ENGINE_DESIGN.md</a></li>
+<li>Existing analysis-only statements in project instruction files</li>
+</ul>
+<p>Those documents remain useful for market-analysis, signal-ingress and
+strategy design, but execution sections must be updated when implementation
+begins.</p>
+<hr />
+<h2 id="23-day-trading-target-capture-25-option-premium-points">23. Day-Trading Target: Capture 25 Option-Premium Points<a class="headerlink" href="#23-day-trading-target-capture-25-option-premium-points" title="Permanent link">&para;</a></h2>
+<p>The direct target model is an option-premium target:
+buy at approximately ₹50 and exit at approximately ₹75, capturing
+25 premium points. Underlying movement may confirm the entry, but the
+profit target and stop must be based primarily on the selected option's or
+net strategy's premium points.</p>
+<p>The base target is <strong>25 premium points</strong>. The server must calculate the
+actual rupee P&amp;L by multiplying premium movement by the exchange-lot
+quantity and subtracting slippage and commission.</p>
+<p>The target is independent of the lot count. One lot, two lots or multiple
+lots use the same strategy-level target:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a>Target net strategy premium P&amp;L = +25 points
+<a id="__codelineno-27-2" name="__codelineno-27-2" href="#__codelineno-27-2"></a>Rupee profit = +25 points × exchange quantity × point value
+</code></pre></div>
+<p>Lot count does not increase or decrease the 25-point strategy target.
+It changes only the rupee value and the position-notional/risk size.</p>
+<p>For multi-leg ratios, the normalized P&amp;L must use signed per-leg values:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a>strategy_premium_pnl =
+<a id="__codelineno-28-2" name="__codelineno-28-2" href="#__codelineno-28-2"></a>  Σ [
+<a id="__codelineno-28-3" name="__codelineno-28-3" href="#__codelineno-28-3"></a>    side_i
+<a id="__codelineno-28-4" name="__codelineno-28-4" href="#__codelineno-28-4"></a>    * quantity_i
+<a id="__codelineno-28-5" name="__codelineno-28-5" href="#__codelineno-28-5"></a>    * lot_size_i
+<a id="__codelineno-28-6" name="__codelineno-28-6" href="#__codelineno-28-6"></a>    * (exit_premium_i - entry_premium_i)
+<a id="__codelineno-28-7" name="__codelineno-28-7" href="#__codelineno-28-7"></a>  ]
+<a id="__codelineno-28-8" name="__codelineno-28-8" href="#__codelineno-28-8"></a>
+<a id="__codelineno-28-9" name="__codelineno-28-9" href="#__codelineno-28-9"></a>strategy_target_pnl = 25 * normalized_units * reference_point_value
+</code></pre></div>
+<p>For a conventional 1:1 one-lot basket, <code>normalized_units</code> is one complete
+basket. For ratios, 1:2 or 2:1 positions must be normalized explicitly.
+The target must never be implemented by adding 25 points to every leg.</p>
+<p>A fixed 25-point target is invalid for a credit strategy if maximum
+favorable net P&amp;L is below 25 points after spread, commission and slippage.
+The preview must return <code>target_feasible=false</code> for that case.</p>
+<p>For credit, debit and ratio strategies, target/stop values must be
+unambiguous net strategy marks:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a>target_mark = entry_mark + expected_favorable_25_point_net_pnl
+<a id="__codelineno-29-2" name="__codelineno-29-2" href="#__codelineno-29-2"></a>stop_mark = entry_mark - approved_maximum_adverse_net_pnl
+</code></pre></div>
+<p>The user-facing target must show net premium P&amp;L in points and rupees, not
+the premium of only the first long or short leg.</p>
+<h3 id="231-base-trade-model">23.1 Base Trade Model<a class="headerlink" href="#231-base-trade-model" title="Permanent link">&para;</a></h3>
+<p>Recommended initial parameters:</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Initial value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Target</td>
+<td>25 option-premium points</td>
+</tr>
+<tr>
+<td>Initial stop</td>
+<td>10–12 option-premium points</td>
+</tr>
+<tr>
+<td>Maximum stop distance</td>
+<td>12 option-premium points</td>
+</tr>
+<tr>
+<td>Minimum R:R</td>
+<td>2.0</td>
+</tr>
+<tr>
+<td>Preferred entry window</td>
+<td>09:20–14:45 IST</td>
+</tr>
+<tr>
+<td>Monitoring interval</td>
+<td>30 seconds or KiteTicker</td>
+</tr>
+<tr>
+<td>Maximum trades per session</td>
+<td>Start with 3</td>
+</tr>
+<tr>
+<td>Trade cooldown</td>
+<td>15–30 minutes after rejection, stop or invalidation</td>
+</tr>
+<tr>
+<td>Contract selection</td>
+<td>ATM or first OTM with acceptable liquidity</td>
+</tr>
+<tr>
+<td>Mode</td>
+<td>Live only</td>
+</tr>
+</tbody>
+</table>
+<p>These values are guardrails, not guaranteed targets. The server must
+calculate the final stop, target and quantity from fresh market data.</p>
+<p>The base one-leg example is:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-30-1" name="__codelineno-30-1" href="#__codelineno-30-1"></a>Buy one selected option leg at ₹50
+<a id="__codelineno-30-2" name="__codelineno-30-2" href="#__codelineno-30-2"></a>Exit or close it at ₹75
+<a id="__codelineno-30-3" name="__codelineno-30-3" href="#__codelineno-30-3"></a>Whole-strategy net premium profit = +25 points
+<a id="__codelineno-30-4" name="__codelineno-30-4" href="#__codelineno-30-4"></a>Rupee P&amp;L = 25 × contract lot quantity
+</code></pre></div>
+<p>For an index lot of 50 units, ₹25 of option premium movement means
+₹25 × 50 = ₹1,250 before brokerage, taxes and slippage.</p>
+<p>If two lots are used, the strategy target remains 25 net premium points,
+while the rupee P&amp;L becomes ₹25 × 100 = ₹2,500 before costs.</p>
+<p>The system must not use the underlying's strike distance as the profit
+target. The target is the selected option premium or the net combined
+premium of the complete multi-leg strategy.</p>
+<p>For every strategy format, the target is evaluated on the complete
+position, not on an individual leg:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-31-1" name="__codelineno-31-1" href="#__codelineno-31-1"></a>Net strategy entry premium = cash paid - cash received
+<a id="__codelineno-31-2" name="__codelineno-31-2" href="#__codelineno-31-2"></a>Net strategy exit premium = cash paid - cash received
+<a id="__codelineno-31-3" name="__codelineno-31-3" href="#__codelineno-31-3"></a>Net premium P&amp;L = net strategy exit premium - net strategy entry premium
+<a id="__codelineno-31-4" name="__codelineno-31-4" href="#__codelineno-31-4"></a>Required net premium gain = 25 points
+</code></pre></div>
+<p>Example:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-32-1" name="__codelineno-32-1" href="#__codelineno-32-1"></a>Single long call:
+<a id="__codelineno-32-2" name="__codelineno-32-2" href="#__codelineno-32-2"></a>  Entry premium = 50
+<a id="__codelineno-32-3" name="__codelineno-32-3" href="#__codelineno-32-3"></a>  Exit premium = 75
+<a id="__codelineno-32-4" name="__codelineno-32-4" href="#__codelineno-32-4"></a>  Collected points = 75 - 50 = 25
+<a id="__codelineno-32-5" name="__codelineno-32-5" href="#__codelineno-32-5"></a>
+<a id="__codelineno-32-6" name="__codelineno-32-6" href="#__codelineno-32-6"></a>Two-leg debit strategy:
+<a id="__codelineno-32-7" name="__codelineno-32-7" href="#__codelineno-32-7"></a>  Leg 1 bought at 70
+<a id="__codelineno-32-8" name="__codelineno-32-8" href="#__codelineno-32-8"></a>  Leg 2 sold at 20
+<a id="__codelineno-32-9" name="__codelineno-32-9" href="#__codelineno-32-9"></a>  Net entry premium = 70 - 20 = 50
+<a id="__codelineno-32-10" name="__codelineno-32-10" href="#__codelineno-32-10"></a>  Exit leg 1 = 90
+<a id="__codelineno-32-11" name="__codelineno-32-11" href="#__codelineno-32-11"></a>  Exit leg 2 = 15
+<a id="__codelineno-32-12" name="__codelineno-32-12" href="#__codelineno-32-12"></a>  Net exit premium = 90 - 15 = 75
+<a id="__codelineno-32-13" name="__codelineno-32-13" href="#__codelineno-32-13"></a>  Collected points = 75 - 50 = 25
+</code></pre></div>
+<p>The system must not sum each leg's points independently. It must calculate
+the <strong>combined net premium gain</strong> for the complete strategy and accept an
+exit only when the strategy is worth at least 25 premium points more than
+the server-calculated entry value.</p>
+<p>For a multi-leg trade:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-33-1" name="__codelineno-33-1" href="#__codelineno-33-1"></a>Net entry premium = paid premium - received premium
+<a id="__codelineno-33-2" name="__codelineno-33-2" href="#__codelineno-33-2"></a>Net exit premium = exit paid premium - exit received premium
+<a id="__codelineno-33-3" name="__codelineno-33-3" href="#__codelineno-33-3"></a>Strategy premium profit = net exit premium - net entry premium
+<a id="__codelineno-33-4" name="__codelineno-33-4" href="#__codelineno-33-4"></a>Target = 25 premium points for the complete strategy
+</code></pre></div>
+<p>Net credit and debit strategies need a normalized payoff:</p>
+<ul>
+<li>Long call/put: long premium entry minus long premium exit.</li>
+<li>Debit spread: net entry debit minus net exit debit; target can be a
+  25-point net-credit improvement.</li>
+<li>Credit spread: collect net credit at entry and compare it with net exit
+  cost; target is a 25-point net-P&amp;L improvement where structurally valid.</li>
+<li>Iron condor/butterfly: use total combined premium P&amp;L, not the profit
+  of one leg alone.</li>
+</ul>
+<h3 id="232-why-not-a-fixed-premium-target">23.2 Why Not a Fixed Premium Target<a class="headerlink" href="#232-why-not-a-fixed-premium-target" title="Permanent link">&para;</a></h3>
+<p>An index option premium can move differently depending on:</p>
+<ul>
+<li>Option delta</li>
+<li>Gamma</li>
+<li>Theta</li>
+<li>Implied volatility</li>
+<li>Bid/ask spread</li>
+<li>Liquidity</li>
+<li>Contract distance from ATM</li>
+<li>Time to expiry</li>
+</ul>
+<p>Example:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-34-1" name="__codelineno-34-1" href="#__codelineno-34-1"></a>Entry premium = ₹50
+<a id="__codelineno-34-2" name="__codelineno-34-2" href="#__codelineno-34-2"></a>Target premium = ₹75
+<a id="__codelineno-34-3" name="__codelineno-34-3" href="#__codelineno-34-3"></a>Premium target = 25 points
+<a id="__codelineno-34-4" name="__codelineno-34-4" href="#__codelineno-34-4"></a>Underlying movement = informational confirmation only
+</code></pre></div>
+<p>This is only a rough estimate. The live target must be calculated from the
+chosen contract, current option Greek, spread and observed quote.</p>
+<p>The trade-plan preview should show both:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-35-1" name="__codelineno-35-1" href="#__codelineno-35-1"></a>Premium entry: live server-calculated value
+<a id="__codelineno-35-2" name="__codelineno-35-2" href="#__codelineno-35-2"></a>Premium target: entry + 25 points
+<a id="__codelineno-35-3" name="__codelineno-35-3" href="#__codelineno-35-3"></a>Premium stop: entry - 10 to 12 points
+<a id="__codelineno-35-4" name="__codelineno-35-4" href="#__codelineno-35-4"></a>Estimated underlying move: informational
+</code></pre></div>
+<p>An underlying-price target must not replace the 25-premium-point target.
+For a multi-leg strategy, show the net premium entry and net premium target.</p>
+<h3 id="233-valid-signal-pipeline">23.3 Valid-Signal Pipeline<a class="headerlink" href="#233-valid-signal-pipeline" title="Permanent link">&para;</a></h3>
+<p>A candidate is only valid after the complete pipeline passes:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-36-1" name="__codelineno-36-1" href="#__codelineno-36-1"></a>Fresh 1-minute, 5-minute and 15-minute candles
+<a id="__codelineno-36-2" name="__codelineno-36-2" href="#__codelineno-36-2"></a>  -&gt;
+<a id="__codelineno-36-3" name="__codelineno-36-3" href="#__codelineno-36-3"></a>Opening-range or swing-level detection
+<a id="__codelineno-36-4" name="__codelineno-36-4" href="#__codelineno-36-4"></a>  -&gt;
+<a id="__codelineno-36-5" name="__codelineno-36-5" href="#__codelineno-36-5"></a>VWAP/EMA trend confirmation
+<a id="__codelineno-36-6" name="__codelineno-36-6" href="#__codelineno-36-6"></a>  -&gt;
+<a id="__codelineno-36-7" name="__codelineno-36-7" href="#__codelineno-36-7"></a>15-minute and 1-hour higher-timeframe bias
+<a id="__codelineno-36-8" name="__codelineno-36-8" href="#__codelineno-36-8"></a>  -&gt;
+<a id="__codelineno-36-9" name="__codelineno-36-9" href="#__codelineno-36-9"></a>Scenario confidence &gt;= 60%
+<a id="__codelineno-36-10" name="__codelineno-36-10" href="#__codelineno-36-10"></a>  -&gt;
+<a id="__codelineno-36-11" name="__codelineno-36-11" href="#__codelineno-36-11"></a>Fresh option-chain liquidity check
+<a id="__codelineno-36-12" name="__codelineno-36-12" href="#__codelineno-36-12"></a>  -&gt;
+<a id="__codelineno-36-13" name="__codelineno-36-13" href="#__codelineno-36-13"></a>Call/put OI and volume confirmation
+<a id="__codelineno-36-14" name="__codelineno-36-14" href="#__codelineno-36-14"></a>  -&gt;
+<a id="__codelineno-36-15" name="__codelineno-36-15" href="#__codelineno-36-15"></a>Contract and strike selection
+<a id="__codelineno-36-16" name="__codelineno-36-16" href="#__codelineno-36-16"></a>  -&gt;
+<a id="__codelineno-36-17" name="__codelineno-36-17" href="#__codelineno-36-17"></a>R:R &gt;= 2.0
+<a id="__codelineno-36-18" name="__codelineno-36-18" href="#__codelineno-36-18"></a>  -&gt;
+<a id="__codelineno-36-19" name="__codelineno-36-19" href="#__codelineno-36-19"></a>25-premium-point target feasible
+<a id="__codelineno-36-20" name="__codelineno-36-20" href="#__codelineno-36-20"></a>  -&gt;
+<a id="__codelineno-36-21" name="__codelineno-36-21" href="#__codelineno-36-21"></a>Margin, quantity and kill-switch checks
+<a id="__codelineno-36-22" name="__codelineno-36-22" href="#__codelineno-36-22"></a>  -&gt;
+<a id="__codelineno-36-23" name="__codelineno-36-23" href="#__codelineno-36-23"></a>Live preview
+</code></pre></div>
+<p>No LLM, webhook or UI choice may create an entry by itself.</p>
+<h3 id="234-opening-range-setup">23.4 Opening-Range Setup<a class="headerlink" href="#234-opening-range-setup" title="Permanent link">&para;</a></h3>
+<p>Do not enter immediately at the open.</p>
+<p>Recommended first phase:</p>
+<ol>
+<li>Wait for at least 15 minutes of valid opening candles.</li>
+<li>Calculate the opening high and opening low.</li>
+<li>Wait for a 5-minute candle to close outside the opening range.</li>
+<li>Require the next candle to confirm or hold above/below VWAP.</li>
+<li>Require 3/4 timeframe EMA trend alignment for the first implementation.</li>
+<li>Require enough open interest and volume in the selected option contract.</li>
+</ol>
+<p>The opening-range breakout is an entry structure, not a stand-alone entry
+signal.</p>
+<h3 id="235-trend-and-momentum-confirmation">23.5 Trend and Momentum Confirmation<a class="headerlink" href="#235-trend-and-momentum-confirmation" title="Permanent link">&para;</a></h3>
+<p>Use a BUY candidate only if:</p>
+<ul>
+<li>Price is above VWAP.</li>
+<li>EMA 9 is above EMA 21.</li>
+<li>EMA 9/21 directional state agrees with the 15-minute and 1-hour trend.</li>
+<li>RSI is not already above an overbought threshold.</li>
+<li>The breakout candle is not excessively extended from VWAP.</li>
+<li>A 5-minute close confirms the move.</li>
+</ul>
+<p>Use a SELL candidate only if:</p>
+<ul>
+<li>Price is below VWAP.</li>
+<li>EMA 9 is below EMA 21.</li>
+<li>EMA 9/21 directional state agrees with the 15-minute and 1-hour trend.</li>
+<li>RSI is not already below an oversold threshold.</li>
+<li>The breakout candle is not excessively extended from VWAP.</li>
+<li>A 5-minute close confirms the move.</li>
+</ul>
+<p>Missing or contradictory timeframe evidence is <code>WAIT</code>, not an inferred buy
+or sell.</p>
+<h3 id="236-option-chain-confirmation">23.6 Option-Chain Confirmation<a class="headerlink" href="#236-option-chain-confirmation" title="Permanent link">&para;</a></h3>
+<p>For a CALL buy setup:</p>
+<ul>
+<li>Prefer a long call in the ATM or first OTM band.</li>
+<li>Confirm positive call-side volume and useful open interest.</li>
+<li>Reject a strike with a wide bid/ask spread.</li>
+<li>Reject contracts with stale quotes or invalid Greeks.</li>
+<li>Check for call-side OI declining or put-side OI declining in a
+  call-favorable move only if the data is reliable.</li>
+</ul>
+<p>For a PUT buy setup:</p>
+<ul>
+<li>Prefer a long put in the ATM or first OTM band.</li>
+<li>Confirm positive put-side volume and useful open interest.</li>
+<li>Reject a strike with a wide bid/ask spread.</li>
+<li>Reject contracts with stale quotes or invalid Greeks.</li>
+<li>Check for put-side OI declining or call-side OI declining in a
+  put-favorable move only if the data is reliable.</li>
+</ul>
+<p>Open Interest alone is not an entry confirmation. It must be evaluated with:</p>
+<ul>
+<li>OI change</li>
+<li>Volume change</li>
+<li>Price direction</li>
+<li>Strike proximity</li>
+<li>Bid/ask quality</li>
+<li>Implied-volatility context</li>
+</ul>
+<p>OI change and volume must be interpreted as supporting context, not
+universal directional signals. The strategy must store and test the exact
+rule used for OI/volume confirmation rather than using prose-only signals
+such as "OI declining confirms a trend."</p>
+<p>Avoid a setup where:</p>
+<ul>
+<li>The underlying trend is strong but the selected option spread is too wide.</li>
+<li>Delta is too low for the 25-premium-point target.</li>
+<li>Delta is too high and gamma risk is too expensive.</li>
+<li>The contract has thin volume.</li>
+<li>Implied volatility is rising rapidly after an event.</li>
+<li>An expiry, economic event or market close is too close.</li>
+</ul>
+<h3 id="237-strike-selection">23.7 Strike Selection<a class="headerlink" href="#237-strike-selection" title="Permanent link">&para;</a></h3>
+<p>Do not choose strikes emotionally.</p>
+<p>Initial selection policy:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-37-1" name="__codelineno-37-1" href="#__codelineno-37-1"></a>For BUY CALL:
+<a id="__codelineno-37-2" name="__codelineno-37-2" href="#__codelineno-37-2"></a>  prefer ATM call
+<a id="__codelineno-37-3" name="__codelineno-37-3" href="#__codelineno-37-3"></a>  then first OTM call
+<a id="__codelineno-37-4" name="__codelineno-37-4" href="#__codelineno-37-4"></a>  if ATM spread is not liquid
+<a id="__codelineno-37-5" name="__codelineno-37-5" href="#__codelineno-37-5"></a>
+<a id="__codelineno-37-6" name="__codelineno-37-6" href="#__codelineno-37-6"></a>For BUY PUT:
+<a id="__codelineno-37-7" name="__codelineno-37-7" href="#__codelineno-37-7"></a>  prefer ATM put
+<a id="__codelineno-37-8" name="__codelineno-37-8" href="#__codelineno-37-8"></a>  then first OTM put
+<a id="__codelineno-37-9" name="__codelineno-37-9" href="#__codelineno-37-9"></a>  if ATM spread is not liquid
+</code></pre></div>
+<p>The server must calculate:</p>
+<ul>
+<li>Absolute delta</li>
+<li>Distance from ATM</li>
+<li>Lot size</li>
+<li>Bid/ask spread</li>
+<li>Volume</li>
+<li>Open interest</li>
+<li>Estimated premium movement</li>
+</ul>
+<p>The selected contract must have enough liquidity for entry and exit.</p>
+<h3 id="238-trade-lifecycle">23.8 Trade Lifecycle<a class="headerlink" href="#238-trade-lifecycle" title="Permanent link">&para;</a></h3>
+<p>Entry is valid only if:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-38-1" name="__codelineno-38-1" href="#__codelineno-38-1"></a>Premium stop: entry - 10 to 12 points
+<a id="__codelineno-38-2" name="__codelineno-38-2" href="#__codelineno-38-2"></a>Premium target: entry + 25 points
+<a id="__codelineno-38-3" name="__codelineno-38-3" href="#__codelineno-38-3"></a>R:R &gt;= 2.0
+<a id="__codelineno-38-4" name="__codelineno-38-4" href="#__codelineno-38-4"></a>Target and stop are executable against live bid/ask
+<a id="__codelineno-38-5" name="__codelineno-38-5" href="#__codelineno-38-5"></a>Position notional &lt;= 5%
+<a id="__codelineno-38-6" name="__codelineno-38-6" href="#__codelineno-38-6"></a>Daily-loss limit remains available
+<a id="__codelineno-38-7" name="__codelineno-38-7" href="#__codelineno-38-7"></a>Kite quote and margin are fresh
+<a id="__codelineno-38-8" name="__codelineno-38-8" href="#__codelineno-38-8"></a>Kill switch is off
+</code></pre></div>
+<p>After entry:</p>
+<ol>
+<li>Monitor live underlying price.</li>
+<li>Monitor live option bid/ask/last price.</li>
+<li>Activate profit protection after approximately 12–15 premium points.</li>
+<li>Move the stop only after a higher 5-minute confirmation.</li>
+<li>Exit when the selected option or net strategy reaches +25 premium points
+   only if the live premium spread provides a credible executable price.</li>
+<li>Exit on underlying invalidation or a 10–12 premium-point stop.</li>
+<li>Exit when a 15-minute reversal closes through VWAP/EMA structure.</li>
+<li>Exit at the configured max hold time.</li>
+<li>Exit before the exchange/product-specific cutoff.</li>
+</ol>
+<p>The exact option premium stop and target must be recalculated from live
+delta and quote evidence. It must not remain an arbitrary frontend value.</p>
+<h3 id="239-next-trade-rule">23.9 Next-Trade Rule<a class="headerlink" href="#239-next-trade-rule" title="Permanent link">&para;</a></h3>
+<p>The system must not immediately repeat a failed setup.</p>
+<p>After every trade:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-39-1" name="__codelineno-39-1" href="#__codelineno-39-1"></a>After TARGET:
+<a id="__codelineno-39-2" name="__codelineno-39-2" href="#__codelineno-39-2"></a>  mark setup as completed
+<a id="__codelineno-39-3" name="__codelineno-39-3" href="#__codelineno-39-3"></a>  cooldown: 15–30 minutes
+<a id="__codelineno-39-4" name="__codelineno-39-4" href="#__codelineno-39-4"></a>  require a new structure
+<a id="__codelineno-39-5" name="__codelineno-39-5" href="#__codelineno-39-5"></a>
+<a id="__codelineno-39-6" name="__codelineno-39-6" href="#__codelineno-39-6"></a>After STOP:
+<a id="__codelineno-39-7" name="__codelineno-39-7" href="#__codelineno-39-7"></a>  mark the setup as invalid
+<a id="__codelineno-39-8" name="__codelineno-39-8" href="#__codelineno-39-8"></a>  cooldown: at least 30 minutes
+<a id="__codelineno-39-9" name="__codelineno-39-9" href="#__codelineno-39-9"></a>  require an opposite or materially different structure
+<a id="__codelineno-39-10" name="__codelineno-39-10" href="#__codelineno-39-10"></a>
+<a id="__codelineno-39-11" name="__codelineno-39-11" href="#__codelineno-39-11"></a>After TIME_EXIT:
+<a id="__codelineno-39-12" name="__codelineno-39-12" href="#__codelineno-39-12"></a>  mark the setup as no-confidence
+<a id="__codelineno-39-13" name="__codelineno-39-13" href="#__codelineno-39-13"></a>  cooldown: 30 minutes
+<a id="__codelineno-39-14" name="__codelineno-39-14" href="#__codelineno-39-14"></a>  require a fresh opening range or swing condition
+<a id="__codelineno-39-15" name="__codelineno-39-15" href="#__codelineno-39-15"></a>
+<a id="__codelineno-39-16" name="__codelineno-39-16" href="#__codelineno-39-16"></a>After KILL_SWITCH:
+<a id="__codelineno-39-17" name="__codelineno-39-17" href="#__codelineno-39-17"></a>  stop all entries for the session
+</code></pre></div>
+<p>Limit the first live implementation to:</p>
+<ul>
+<li>Maximum 3 completed trade attempts</li>
+<li>One open basket at a time</li>
+<li>No reverse trade immediately after a stop</li>
+<li>No trade in the final 30 minutes for a pilot</li>
+</ul>
+<p>The next setup must be independently evaluated. The previous trade's P&amp;L
+must not alter the signal score or bypass the risk gate.</p>
+<h3 id="2310-signal-quality-score">23.10 Signal Quality Score<a class="headerlink" href="#2310-signal-quality-score" title="Permanent link">&para;</a></h3>
+<p>Use a deterministic score before live execution:</p>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Maximum points</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Direction and opening-range confirmation</td>
+<td>20</td>
+</tr>
+<tr>
+<td>VWAP/EMA trend alignment</td>
+<td>20</td>
+</tr>
+<tr>
+<td>15-minute/1-hour bias</td>
+<td>15</td>
+</tr>
+<tr>
+<td>Call/put OI and volume confirmation</td>
+<td>15</td>
+</tr>
+<tr>
+<td>5-minute momentum and candle confirmation</td>
+<td>15</td>
+</tr>
+<tr>
+<td>Option liquidity and spread quality</td>
+<td>10</td>
+</tr>
+<tr>
+<td>Feasible 25-point premium R:R</td>
+<td>5</td>
+</tr>
+</tbody>
+</table>
+<p>Initial live policy:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-40-1" name="__codelineno-40-1" href="#__codelineno-40-1"></a>Minimum score: 80
+<a id="__codelineno-40-2" name="__codelineno-40-2" href="#__codelineno-40-2"></a>Minimum timeframe alignment: 3 out of 4
+<a id="__codelineno-40-3" name="__codelineno-40-3" href="#__codelineno-40-3"></a>Minimum R:R: 2.0
+<a id="__codelineno-40-4" name="__codelineno-40-4" href="#__codelineno-40-4"></a>Maximum allowed premium stop: 12 points
+<a id="__codelineno-40-5" name="__codelineno-40-5" href="#__codelineno-40-5"></a>Premium target: 25 points
+</code></pre></div>
+<p>A score of 80 is a candidate threshold, not a guarantee. The server must
+support calibrated thresholds after historical validation.</p>
+<p>The score must not be enabled from fixed weights alone. It must be:</p>
+<ul>
+<li>frozen in a versioned model/policy</li>
+<li>tested on walk-forward and out-of-sample data</li>
+<li>evaluated by segment and trading window</li>
+<li>checked against spread, commission and slippage</li>
+<li>recalibrated if live performance differs</li>
+</ul>
+<h3 id="2311-required-historical-validation">23.11 Required Historical Validation<a class="headerlink" href="#2311-required-historical-validation" title="Permanent link">&para;</a></h3>
+<p>Before live use, Optopsy or TAFM backtests must measure:</p>
+<ul>
+<li>Win rate</li>
+<li>Profit factor</li>
+<li>Average underlying move reached</li>
+<li>Average option premium move reached</li>
+<li>Maximum drawdown</li>
+<li>MAE: maximum adverse excursion</li>
+<li>MFE: maximum favorable excursion</li>
+<li>Average time to 25 premium points</li>
+<li>Percentage of trades that reverse before target</li>
+<li>False-breakout rate</li>
+<li>Spread and slippage impact</li>
+<li>Gamma/theta decay impact</li>
+<li>Performance by first, second and third trade</li>
+<li>Performance by 09:20–11:00, 11:00–13:00 and 13:00–14:45</li>
+<li>Performance by NFO, BFO, MCX and CDS adapter</li>
+<li>Broker-like fill assumptions using bid/ask and depth</li>
+<li>Market-impact and rejected/partial-fill events</li>
+</ul>
+<p>The historical data provider must also support an exact per-segment options
+universe. A strategy cannot be considered validated because it works on
+NIFTY alone if the live implementation will also apply it to BSE, MCX or CDS.</p>
+<p>A strategy should not be enabled live if historical 25-premium-point targets
+depend on unrealistically perfect fill assumptions.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tracking", "navigation.tabs", "navigation.sections", "navigation.expand", "toc.follow", "search.suggest", "search.highlight"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+    
+  </body>
+</html>

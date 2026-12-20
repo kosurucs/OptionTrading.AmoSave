@@ -1,0 +1,2612 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Live options trading and backtesting platform for Python">
+      
+      
+        <meta name="author" content="Michael Chu">
+      
+      
+        <link rel="canonical" href="https://kosurucs.github.io/OptionTrading.AmoSave/architecture/IMPLEMENTATION_VALIDATION/">
+      
+      
+        <link rel="prev" href="../LIVE_OPTIONS_ARCHITECTURE/">
+      
+      
+        <link rel="next" href="../DERIVATIVE_TRADING_AGENT_PLAN/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/logo-small.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>Implementation Validation - OptionTrading.AmoSave Documentation</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Onest:300,300i,400,400i,700,700i%7CJetBrains+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Onest";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/_mkdocstrings.css">
+    
+      <link rel="stylesheet" href="../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#architecture-implementation-validation" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="OptionTrading.AmoSave Documentation" class="md-header__button md-logo" aria-label="OptionTrading.AmoSave Documentation" data-md-component="logo">
+      
+  <img src="../../assets/logo-small-dark.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            OptionTrading.AmoSave Documentation
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Implementation Validation
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+    
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/kosurucs/OptionTrading.AmoSave" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    kosurucs/OptionTrading.AmoSave
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../getting-started/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Getting Started
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../strategies/" class="md-tabs__link">
+          
+  
+  
+  Strategies
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../parameters/" class="md-tabs__link">
+          
+  
+  
+  Configuration
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../examples/" class="md-tabs__link">
+          
+  
+  
+  Guides
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../" class="md-tabs__link">
+          
+  
+  
+  Architecture
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../api-reference/" class="md-tabs__link">
+          
+  
+  
+  Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="OptionTrading.AmoSave Documentation" class="md-nav__button md-logo" aria-label="OptionTrading.AmoSave Documentation" data-md-component="logo">
+      
+  <img src="../../assets/logo-small-dark.png" alt="logo">
+
+    </a>
+    OptionTrading.AmoSave Documentation
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/kosurucs/OptionTrading.AmoSave" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    kosurucs/OptionTrading.AmoSave
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting Started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Strategies
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Strategies
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../strategies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../strategies/singles/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Single-Leg Strategies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../strategies/straddles-strangles/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Straddles & Strangles
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../strategies/spreads/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vertical Spreads
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../strategies/butterflies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Butterflies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../strategies/iron-strategies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Iron Condors & Iron Butterflies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../strategies/condors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Condor Spreads
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../strategies/covered/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Covered & Collar Strategies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../strategies/calendars/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Calendar Spreads
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../strategies/diagonals/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Diagonal Spreads
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Configuration
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parameters/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Parameters
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../entry-signals/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Entry Signals
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../plugins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Plugins
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guides
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guides
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Examples
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../data/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Data Management
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../live-trading/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Live Trade-Plan Contracts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Architecture
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../LIVE_OPTIONS_ARCHITECTURE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Live Options Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Implementation Validation
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Implementation Validation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#overall-status" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Overall Status
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#canonical-plane-and-broker" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Canonical Plane and Broker
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#g0-operator-and-compliance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        G0 Operator and Compliance
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#g1-contract-and-market-data" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        G1 Contract and Market Data
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#g2-strategy-and-risk" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        G2 Strategy and Risk
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#g3-execution" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        G3 Execution
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#g4-reconciliation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        G4 Reconciliation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#g5g6-controlled-release" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        G5/G6 Controlled Release
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#monitoring-and-protection" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Monitoring and Protection
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#backtest-and-simulation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Backtest and Simulation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#persistence" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Persistence
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ui-validation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        UI Validation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#paper-and-legacy-residue" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Paper and Legacy Residue
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#release-gate-summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Release Gate Summary
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#immediate-priorities" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Immediate Priorities
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#latest-validation-evidence" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Latest Validation Evidence
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../DERIVATIVE_TRADING_AGENT_PLAN/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Derivative Trading Agent Plan
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../BACKTEST_IMPLEMENTATION_PLAN/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Backtest Implementation Plan
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../HISTORICAL_DATA_PAGE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Historical Data Page
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../HISTORICAL_DATA_CHANGES/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Historical Data Changes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ALGO_ENGINE_DESIGN/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Algo Engine Design
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ALGO_ENGINE_DESIGN_v1.0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Algo Engine v1.0
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ALGO_ENGINE_DESIGN_v0.1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Algo Engine v0.1
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../TAFM_DOCUMENTS_INDEX/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TAFM Documentation Index
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api-reference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API Reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#overall-status" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Overall Status
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#canonical-plane-and-broker" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Canonical Plane and Broker
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#g0-operator-and-compliance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        G0 Operator and Compliance
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#g1-contract-and-market-data" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        G1 Contract and Market Data
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#g2-strategy-and-risk" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        G2 Strategy and Risk
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#g3-execution" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        G3 Execution
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#g4-reconciliation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        G4 Reconciliation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#g5g6-controlled-release" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        G5/G6 Controlled Release
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#monitoring-and-protection" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Monitoring and Protection
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#backtest-and-simulation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Backtest and Simulation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#persistence" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Persistence
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ui-validation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        UI Validation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#paper-and-legacy-residue" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Paper and Legacy Residue
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#release-gate-summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Release Gate Summary
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#immediate-priorities" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Immediate Priorities
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#latest-validation-evidence" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Latest Validation Evidence
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="architecture-implementation-validation">Architecture Implementation Validation<a class="headerlink" href="#architecture-implementation-validation" title="Permanent link">&para;</a></h1>
+<p><strong>Validation date:</strong> 2026-12-19</p>
+<p>This report compares the implementation against
+<a href="../LIVE_OPTIONS_ARCHITECTURE/">LIVE_OPTIONS_ARCHITECTURE.md</a> and the supporting
+architecture documents in this directory.</p>
+<h2 id="overall-status">Overall Status<a class="headerlink" href="#overall-status" title="Permanent link">&para;</a></h2>
+<p>The repository has a working live-read and authentication foundation, but it is
+not G2/G3 production-ready. Live execution remains fail-safe by default:</p>
+<ul>
+<li>G0 kill switch: enabled</li>
+<li>G0 execution control: disabled</li>
+<li>G1 authenticated instrument masters: available</li>
+<li>G2 risk and strategy preflight: partial</li>
+<li>G3 execution binding and lifecycle: partial</li>
+<li>G4 reconciliation and ticker: partial</li>
+<li>G5-G6 controlled release: missing</li>
+</ul>
+<h2 id="canonical-plane-and-broker">Canonical Plane and Broker<a class="headerlink" href="#canonical-plane-and-broker" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Requirement</th>
+<th>Status</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>One FastAPI application</td>
+<td>Implemented</td>
+<td><code>optopsy/live_server.py: create_app()</code></td>
+</tr>
+<tr>
+<td>Kite authentication and token exchange</td>
+<td>Implemented</td>
+<td><code>optopsy/broker/kite.py: login_url()</code>, <code>exchange_request_token()</code>, <code>persist_session()</code></td>
+</tr>
+<tr>
+<td>Fail-safe session validation</td>
+<td>Implemented</td>
+<td><code>optopsy/broker/kite.py: require_session()</code></td>
+</tr>
+<tr>
+<td>Official Kite REST coverage</td>
+<td>Partial</td>
+<td>Orders, quotes, historical candles, margins, positions, holdings, trades, GTT and instrument master are implemented; KiteTicker is implemented as a bounded manager but remains incomplete for controlled monitoring</td>
+</tr>
+<tr>
+<td>Canonical operator session</td>
+<td>Missing</td>
+<td>FastAPI currently uses broker credentials and environment state; it does not issue HttpOnly authenticated operator sessions</td>
+</tr>
+</tbody>
+</table>
+<h2 id="g0-operator-and-compliance">G0 Operator and Compliance<a class="headerlink" href="#g0-operator-and-compliance" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Requirement</th>
+<th>Status</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Kill-switch endpoint</td>
+<td>Implemented</td>
+<td><code>GET /api/live/gates</code>, <code>POST /api/live/kill-switch</code></td>
+</tr>
+<tr>
+<td>Execution-enable control</td>
+<td>Implemented</td>
+<td><code>POST /api/live/execution-control</code></td>
+</tr>
+<tr>
+<td>Live mutations blocked when kill switch is active</td>
+<td>Implemented</td>
+<td>Live execute, modify, cancel, GTT and position mutation paths check G0</td>
+</tr>
+<tr>
+<td>Persistent kill-switch state</td>
+<td>Partial</td>
+<td>Environment and <code>.env</code> persistence exist; no independent audit store or external fail-safe process exists</td>
+</tr>
+<tr>
+<td>Daily-loss kill switch</td>
+<td>Partial</td>
+<td><code>LIVE_DAILY_LOSS_LIMIT_RUPEES</code> is checked in preview and execution; no persistent daily-loss ledger or external kill-switch process exists</td>
+</tr>
+<tr>
+<td>Operator identity and authorization</td>
+<td>Missing</td>
+<td>No operator identity, scope or role is attached to mutation routes</td>
+</tr>
+</tbody>
+</table>
+<p>G0 is the only release gate that has a visible code and test implementation.
+It is still not sufficient for live enablement because execution controls and
+kill-switch state are process/configuration state rather than durable,
+auditable operator state.</p>
+<h2 id="g1-contract-and-market-data">G1 Contract and Market Data<a class="headerlink" href="#g1-contract-and-market-data" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Requirement</th>
+<th>Status</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Kite instrument master cache</td>
+<td>Implemented</td>
+<td><code>KiteBroker.instruments()</code> and <code>refresh_instruments()</code></td>
+</tr>
+<tr>
+<td>Exact generic instrument resolution</td>
+<td>Implemented</td>
+<td><code>KiteBroker.resolve_instrument()</code></td>
+</tr>
+<tr>
+<td>Instrument snapshots and hashes</td>
+<td>Implemented</td>
+<td><code>KiteBroker.instrument_snapshot()</code></td>
+</tr>
+<tr>
+<td>G1 segment matrix</td>
+<td>Partial</td>
+<td>NSE, BSE, NFO, BFO, MCX and CDS are represented; exchange-specific session, product and margin behavior is not implemented</td>
+</tr>
+<tr>
+<td>NFO/BFO/MCX/CDS option-chain view</td>
+<td>Implemented</td>
+<td><code>/api/options-chain</code></td>
+</tr>
+<tr>
+<td>G1 instrument status routes</td>
+<td>Implemented</td>
+<td><code>/api/g1/status</code>, <code>/api/g1/instrument-master/{exchange}</code></td>
+</tr>
+<tr>
+<td>Historical option-chain provider</td>
+<td>Partial</td>
+<td><code>CSVHistoricalOptionChainProvider</code> validates local CSV/Parquet snapshots</td>
+</tr>
+<tr>
+<td>Live historical option-chain provider</td>
+<td>Missing</td>
+<td><code>/api/historical/{instrument_token}</code> returns candle data, not timestamped option-chain snapshots</td>
+</tr>
+<tr>
+<td>Provider gap reporting</td>
+<td>Missing</td>
+<td>No reproducible Indian segment chain gap report or licensed feed adapter exists</td>
+</tr>
+</tbody>
+</table>
+<h2 id="g2-strategy-and-risk">G2 Strategy and Risk<a class="headerlink" href="#g2-strategy-and-risk" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Requirement</th>
+<th>Status</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Signed leg P&amp;L</td>
+<td>Implemented</td>
+<td><code>optopsy/live.py: calculate_strategy_premium_pnl()</code></td>
+</tr>
+<tr>
+<td>25-point basket target</td>
+<td>Implemented</td>
+<td><code>optopsy/live.py: build_strategy_trade_plan()</code></td>
+</tr>
+<tr>
+<td>Target infeasibility</td>
+<td>Implemented</td>
+<td><code>target_feasible</code> and <code>failed_gates</code></td>
+</tr>
+<tr>
+<td>Live 25-point feasibility</td>
+<td>Partial</td>
+<td>Library contracts and live-preview strategy P&amp;L fields exist; walk-forward/OOS calibration remains missing</td>
+</tr>
+<tr>
+<td>Walk-forward and out-of-sample validation</td>
+<td>Missing</td>
+<td>No live strategy route or release evidence</td>
+</tr>
+<tr>
+<td>Basket margin availability</td>
+<td>Partial</td>
+<td>Basket margin API is fetched and interpreted in preview/execution; persisted margin snapshots and Greeks are incomplete</td>
+</tr>
+<tr>
+<td>Maximum loss and basket Greeks</td>
+<td>Partial</td>
+<td>Conservative notional/entry-loss fields exist; no Greek or exact theoretical-max-loss aggregation engine</td>
+</tr>
+<tr>
+<td>Daily-loss and 5-percent exposure</td>
+<td>Partial</td>
+<td>Configurable 5-percent notional and optional daily-loss limits are enforced in preview/execution</td>
+</tr>
+<tr>
+<td>Stale quote/depth/candle rejection</td>
+<td>Partial</td>
+<td>Quote timestamps and 60-second default freshness are enforced; depth and candle freshness remain incomplete</td>
+</tr>
+<tr>
+<td>Lot/tick/freeze validation</td>
+<td>Partial</td>
+<td>Lot, tick and freeze metadata are revalidated at execution; live ticker price movement is not yet monitoring</td>
+</tr>
+</tbody>
+</table>
+<h2 id="g3-execution">G3 Execution<a class="headerlink" href="#g3-execution" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Requirement</th>
+<th>Status</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Strict live preview request</td>
+<td>Implemented</td>
+<td>Pydantic strict models in <code>optopsy/live_server.py</code></td>
+</tr>
+<tr>
+<td>Exact contract resolution</td>
+<td>Implemented</td>
+<td>Preview resolves one instrument from instrument master</td>
+</tr>
+<tr>
+<td>Preview idempotency key</td>
+<td>Partial</td>
+<td>Preview stores one key; execute reuses the preview key in the React UI and rejects mismatched keys</td>
+</tr>
+<tr>
+<td>Preview hash</td>
+<td>Implemented</td>
+<td>Preview returns a SHA-256 snapshot hash; execute rejects mismatched preview hashes</td>
+</tr>
+<tr>
+<td>Preview-to-intent lookup</td>
+<td>Implemented</td>
+<td><code>LiveIntentStore.get_by_preview_id()</code> indexes previews directly and is used by <code>/api/live/execute</code></td>
+</tr>
+<tr>
+<td>Duplicate execution prevention</td>
+<td>Implemented</td>
+<td>A module-level process mutation lock serializes preview, execute, cancel, reconciliation and broker mutation routes across app instances; SQLite idempotency prevents repeat preview keys</td>
+</tr>
+<tr>
+<td>Per-leg order state</td>
+<td>Implemented</td>
+<td>Every preview/execution leg has status, order ID, fill quantity, average fill price and reconciliation status</td>
+</tr>
+<tr>
+<td>Ambiguous broker response handling</td>
+<td>Partial</td>
+<td>Entry and compensating-exit submissions use deterministic tags for broker-order correlation before cancellation or fail-closed reconciliation; durable recovery workers and order-history correlation remain incomplete</td>
+</tr>
+<tr>
+<td>Partial-fill compensation</td>
+<td>Partial</td>
+<td>Submission failures persist known entry acknowledgements, cancel open orders and submit deterministic market exits for reconciled fills; automatic restart compensation and transactional outbox remain incomplete</td>
+</tr>
+</tbody>
+</table>
+<p>Live execution must remain disabled until G3 is complete.</p>
+<h2 id="g4-reconciliation">G4 Reconciliation<a class="headerlink" href="#g4-reconciliation" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Requirement</th>
+<th>Status</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Kite order/trade/position retrieval</td>
+<td>Implemented</td>
+<td>Broker wrapper and <code>/api/live/reconciliation</code></td>
+</tr>
+<tr>
+<td>Intent-to-order correlation</td>
+<td>Partial</td>
+<td>Reconciliation correlates order IDs, trades and positions into per-leg states and persists snapshots</td>
+</tr>
+<tr>
+<td>Startup reconciliation</td>
+<td>Implemented</td>
+<td>SQLite intents load at startup, the first authenticated broker access reconciles orders, trades and positions, and unresolved startup state blocks new entries</td>
+</tr>
+<tr>
+<td>Partial-fill recovery</td>
+<td>Partial</td>
+<td>Partial fills are identified, compensated best-effort and kept reconciliation-required; startup compensation retries and net-position verification remain incomplete</td>
+</tr>
+<tr>
+<td>Unknown-state operator review</td>
+<td>Implemented</td>
+<td>Unknown or missing broker order IDs remain <code>RECONCILIATION_REQUIRED</code></td>
+</tr>
+<tr>
+<td>Broker-native protective recovery</td>
+<td>Partial</td>
+<td>GTT APIs exist, but GTTs are not linked to intents or reconciled after restart</td>
+</tr>
+</tbody>
+</table>
+<h2 id="g5g6-controlled-release">G5/G6 Controlled Release<a class="headerlink" href="#g5g6-controlled-release" title="Permanent link">&para;</a></h2>
+<p>No evidence exists for G5 or G6:</p>
+<ul>
+<li>no one-lot/one-segment/one-strategy rollout record</li>
+<li>no positive live fill and reconciliation evidence</li>
+<li>no stability window</li>
+<li>no broker/exchange approval record</li>
+<li>no operator sign-off record</li>
+<li>no segment/strategy expansion gate</li>
+</ul>
+<h2 id="monitoring-and-protection">Monitoring and Protection<a class="headerlink" href="#monitoring-and-protection" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Requirement</th>
+<th>Status</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Kite REST quote validation</td>
+<td>Implemented</td>
+<td>Quote, LTP and OHLC methods</td>
+</tr>
+<tr>
+<td>KiteTicker</td>
+<td>Partial</td>
+<td><code>KiteTickerManager</code> provides start/stop/subscribe/status/ticks and optional execution fail-close</td>
+</tr>
+<tr>
+<td>Live SL/TP/trailing/time exits</td>
+<td>Missing</td>
+<td>No monitoring process</td>
+</tr>
+<tr>
+<td>Kill-switch exit independence</td>
+<td>Missing</td>
+<td>No broker-native exit worker</td>
+</tr>
+<tr>
+<td>GTT placement/modification/deletion</td>
+<td>Implemented</td>
+<td><code>KiteBroker</code> and <code>/api/gtt</code> routes</td>
+</tr>
+<tr>
+<td>GTT reconciliation</td>
+<td>Missing</td>
+<td>GTT state is not tied to durable positions or intents</td>
+</tr>
+</tbody>
+</table>
+<h2 id="backtest-and-simulation">Backtest and Simulation<a class="headerlink" href="#backtest-and-simulation" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Requirement</th>
+<th>Status</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Optopsy simulation engine</td>
+<td>Implemented</td>
+<td><code>optopsy/simulator.py</code></td>
+</tr>
+<tr>
+<td>CSV/Parquet historical chain provider</td>
+<td>Implemented</td>
+<td><code>CSVHistoricalOptionChainProvider</code></td>
+</tr>
+<tr>
+<td>Strict simulation API route</td>
+<td>Implemented</td>
+<td><code>/api/optopsy/simulate</code> accepts strict provider and strategy parameters</td>
+</tr>
+<tr>
+<td>Backtest API route</td>
+<td>Implemented</td>
+<td><code>/api/optopsy/backtest</code> runs the same provider/simulator job</td>
+</tr>
+<tr>
+<td>Historical/simulation UI</td>
+<td>Implemented</td>
+<td>React GUI includes an Optopsy Backtest page with JSON job results</td>
+</tr>
+</tbody>
+</table>
+<h2 id="persistence">Persistence<a class="headerlink" href="#persistence" title="Permanent link">&para;</a></h2>
+<p>The live intents are mirrored into a structured SQLite repository when
+<code>LIVE_DATABASE_PATH</code> is configured. It persists:</p>
+<ul>
+<li>live intents and legs</li>
+<li>preview snapshots and preview hashes</li>
+<li>broker order events</li>
+<li>lifecycle transitions</li>
+<li>reconciliation snapshots</li>
+<li>idempotency keys</li>
+</ul>
+<p>Still missing:</p>
+<ul>
+<li>PostgreSQL/TimescaleDB production authority</li>
+<li>broker position snapshots and complete broker execution-event history</li>
+<li>transactional outbox</li>
+<li>kill-switch audit store</li>
+<li>restart leases or reconciliation ownership</li>
+</ul>
+<p>The existing PostgreSQL provider in <code>optopsy/data/providers/pg_store.py</code> is for
+historical data and does not satisfy live execution persistence requirements.</p>
+<h2 id="ui-validation">UI Validation<a class="headerlink" href="#ui-validation" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Requirement</th>
+<th>Status</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Kite login page</td>
+<td>Implemented</td>
+<td>TAFM-style login in <code>gui/src/App.jsx</code></td>
+</tr>
+<tr>
+<td>TAFM-style shell</td>
+<td>Implemented</td>
+<td>Header, watchlist, option chain and portfolio views</td>
+</tr>
+<tr>
+<td>G0 indicators</td>
+<td>Implemented</td>
+<td>Header gate indicator and live-workspace banner</td>
+</tr>
+<tr>
+<td>G1 readiness indicator</td>
+<td>Implemented</td>
+<td>G1 segment count in the React header</td>
+</tr>
+<tr>
+<td>Live preview and execute controls</td>
+<td>Partial</td>
+<td>Execution reuses preview hash and idempotency key; risk board is present but Greeks and preview details remain incomplete</td>
+</tr>
+<tr>
+<td>Reconciliation panel</td>
+<td>Partial</td>
+<td><code>/api/live/reconciliation</code> returns correlated intent states; no React reconciliation board</td>
+</tr>
+<tr>
+<td>Partial-fill rendering</td>
+<td>Partial</td>
+<td>Per-leg fill fields exist in API intent state; no dedicated React fill board</td>
+</tr>
+</tbody>
+</table>
+<h2 id="paper-and-legacy-residue">Paper and Legacy Residue<a class="headerlink" href="#paper-and-legacy-residue" title="Permanent link">&para;</a></h2>
+<p>Runtime live surfaces set <code>paper_trading=False</code> and do not expose paper order
+submission. Supporting migrated TAFM documents remain in <code>docs/architecture</code>,
+some of which describe superseded PAPER-ledger or analysis-only approaches.
+These documents are retained as historical/reference material and are clearly
+not the canonical live architecture.</p>
+<h2 id="release-gate-summary">Release Gate Summary<a class="headerlink" href="#release-gate-summary" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Gate</th>
+<th>Status</th>
+<th>Practical interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>G0</td>
+<td>Partial</td>
+<td>Operator controls exist, but are not durable or audit-grade</td>
+</tr>
+<tr>
+<td>G1</td>
+<td>Partial</td>
+<td>Instrument and live market primitives exist; segment adapters remain incomplete</td>
+</tr>
+<tr>
+<td>G2</td>
+<td>Partial</td>
+<td>Strategy P&amp;L, preview hash, margin, notional, daily-loss and quote-freshness preflight exist; Greeks, historical walk-forward and exact max-loss remain incomplete</td>
+</tr>
+<tr>
+<td>G3</td>
+<td>Partial</td>
+<td>Live binding, SQLite lifecycle, per-leg states and reconciliation exist; compensation, durable broker transactions and outbox remain incomplete</td>
+</tr>
+<tr>
+<td>G4</td>
+<td>Partial</td>
+<td>Broker reconciliation and ticker status exist; startup worker, fail-closed monitoring and protective recovery remain incomplete</td>
+</tr>
+<tr>
+<td>G5</td>
+<td>Missing</td>
+<td>Controlled one-lot live release is not approved</td>
+</tr>
+<tr>
+<td>G6</td>
+<td>Missing</td>
+<td>Production expansion is not approved</td>
+</tr>
+</tbody>
+</table>
+<h2 id="immediate-priorities">Immediate Priorities<a class="headerlink" href="#immediate-priorities" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Make G0 durable and independent: persistent kill-switch/audit state,
+   authenticated operator scope, external kill-switch process and manual recovery.</li>
+<li>Complete G2 and G3: preview hash, freshness, margin, Greeks, maximum loss,
+   daily loss, 5% notional, immutable execution binding and typed errors.</li>
+<li>Add durable G4 reconciliation: PostgreSQL intent/leg/order/fill tables,
+   transactional outbox, startup worker and KiteTicker fail-closed monitoring.</li>
+</ol>
+<h2 id="latest-validation-evidence">Latest Validation Evidence<a class="headerlink" href="#latest-validation-evidence" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Full Python suite: <code>1462 passed</code>, <code>4 subtests passed</code></li>
+<li>G2-G4 focused suite: <code>35 passed</code></li>
+<li>Live execution-state suite: <code>31 passed</code></li>
+<li>Live preview: preview hash and preview-idempotency mismatch tests pass</li>
+<li>SQLite repository: intent persistence round-trip test passes</li>
+<li>Optopsy simulation: strict CSV/Parquet provider job route test passes</li>
+<li>KiteTicker: status route and manager surface pass</li>
+<li>React GUI: 2 tests passed and the production build completed</li>
+<li>Strict MkDocs build: passed</li>
+<li>Ruff and Ty: passed</li>
+<li>API health: <code>live_trading=true</code>, <code>paper_trading=false</code></li>
+<li>G0 gate: live execution blocked by default</li>
+<li>Preview execution: mismatched idempotency keys return <code>409</code>; preview lookup now uses the preview ID index</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tracking", "navigation.tabs", "navigation.sections", "navigation.expand", "toc.follow", "search.suggest", "search.highlight"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+    
+  </body>
+</html>
